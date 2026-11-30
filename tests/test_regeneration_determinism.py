@@ -72,7 +72,7 @@ def _regenerate_and_digest() -> dict[str, str]:
     # A vacuous comparison of two empty dicts would pass forever. Assert the
     # generator actually persisted the artifacts the claim is about.
     assert "data/manuscript_variables.json" in digests, digests
-    assert "docs/manuscript/06_reproducibility.md" in digests, digests
+    assert "manuscript/06_reproducibility.md" in digests, digests
     assert len(digests) >= 10, f"regeneration wrote only {len(digests)} artifacts: {digests}"
     return digests
 
