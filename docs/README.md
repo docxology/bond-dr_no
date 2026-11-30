@@ -24,7 +24,7 @@ domain models — gamma-spectrum isotope identification
 attenuation (`shielding.py`), dose accounting (`dose_assessment.py`), Gaussian
 plume dispersion (`plume_model.py`), and threat/containment scoring
 (`island_assessment.py`) — over a scenario declared in
-`../manuscript/config.yaml` and loaded by `scenario.py`. `canonical.py` runs
+`manuscript/config.yaml` and loaded by `scenario.py`. `canonical.py` runs
 that chain once and hands the same metrics to both the BOND-API mission
 provider (`mission.py`) and the manuscript tokens
 (`manuscript_variables.py`), so the software and the report cannot disagree.
@@ -32,7 +32,7 @@ provider (`mission.py`) and the manuscript tokens
 ## Two invariants worth knowing before you touch anything
 
 **The config is the source of truth.** Every scenario number lives in the
-`mission:` block of `../manuscript/config.yaml`. The loader raises rather than
+`mission:` block of `manuscript/config.yaml`. The loader raises rather than
 defaulting on a missing or mistyped key, and `tests/test_canonical.py` edits the
 YAML and asserts the metrics move. Do not reintroduce a Python-side constant.
 
@@ -43,7 +43,7 @@ package, never by changing that shape.
 
 ## Elsewhere in the tree
 
-- `../manuscript/` — the mission report (numbered sections, `config.yaml`,
+- `manuscript/` — the mission report (numbered sections, `config.yaml`,
   `references.bib`, `SYNTAX.md`).
 - `../src/dr_no/` — the implementation.
 - `../tests/` — the zero-mock suite.

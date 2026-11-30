@@ -125,7 +125,7 @@ def test_input_hash_tracks_the_declared_scenario(tmp_path: Path) -> None:
 
     from dr_no.canonical import canonical_scenario
 
-    original = (ROOT / "manuscript" / "config.yaml").read_text(encoding="utf-8")
+    original = (ROOT / "docs/manuscript/config.yaml").read_text(encoding="utf-8")
     edited = tmp_path / "config.yaml"
     edited.write_text(
         original.replace("wind_speed_m_s: 3.0", "wind_speed_m_s: 7.5"), encoding="utf-8"

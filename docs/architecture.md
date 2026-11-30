@@ -9,7 +9,7 @@ CRAB KEY is a **pure domain core** with a **thin protocol adapter** bolted on
 one edge and a **thin CLI** on another. Fourteen modules, three layers:
 
 ```
-        manuscript/config.yaml          <-- the declared scenario (source of truth)
+        docs/manuscript/config.yaml          <-- the declared scenario (source of truth)
                   |
                   v
             scenario.py                 LAYER 0  configuration
@@ -47,7 +47,7 @@ Dependency direction is strictly downward. Nothing in Layer 0–2 imports
 ### Layer 0 — configuration
 
 **`scenario.py`** — loads and validates the `mission:` block of
-`manuscript/config.yaml` into frozen dataclasses: `DetectorSpec`, `PlumeSpec`,
+`docs/manuscript/config.yaml` into frozen dataclasses: `DetectorSpec`, `PlumeSpec`,
 `FacilitySpec`, `DecayProjectionSpec`, `ShieldingProbeSpec`, `DosePropeSpec`,
 and the aggregate `MissionScenario`. `load_scenario()` caches per resolved path.
 
@@ -219,7 +219,7 @@ broken protocol dependency can never take the forensics down.
 ## 5. Data flow, end to end
 
 ```
-manuscript/config.yaml
+docs/manuscript/config.yaml
    │  (scenario.load_scenario — strict validation)
    ▼
 MissionScenario ──────────────┬──────────────────┬─────────────────┐

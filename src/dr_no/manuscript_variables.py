@@ -1,7 +1,7 @@
 """Manuscript variable hydration for the CRAB KEY (Dr. No) mission report.
 
-Every ``{{TOKEN}}`` in ``manuscript/[0-9]*.md`` resolves through
-:func:`generate_variables`, which reads ``manuscript/config.yaml`` plus the
+Every ``{{TOKEN}}`` in ``docs/manuscript/[0-9]*.md`` resolves through
+:func:`generate_variables`, which reads ``docs/manuscript/config.yaml`` plus the
 live domain surface (isotope library, stability classes, threat bands). Metrics
 are never hand-authored in prose — they flow through this module so the
 manuscript cannot drift from the code.
@@ -42,7 +42,7 @@ _TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 
 
 def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, Any]:
-    """Load and validate ``manuscript/config.yaml`` (or an explicit path)."""
+    """Load and validate ``docs/manuscript/config.yaml`` (or an explicit path)."""
     path = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
     if not path.is_file():
         raise FileNotFoundError(f"manuscript config not found: {path}")
@@ -61,7 +61,7 @@ def generate_variables(
     """Compute the ``{{TOKEN}}`` → value mapping for the manuscript.
 
     Args:
-        config_path: Override for ``manuscript/config.yaml``.
+        config_path: Override for ``docs/manuscript/config.yaml``.
         require_outputs: When True (default), verify the isotope library is
             non-empty — the strict-mode gate that keeps metrics live.
     """
@@ -251,7 +251,7 @@ def resolve_manuscript_tree(
     Returns the output directory and the sorted list of resolved file names.
     """
     manuscript_dir = (
-        Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "manuscript"
+        Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "docs/manuscript"
     )
     output_dir = (
         Path(output_dir) if output_dir is not None else PACKAGE_ROOT / "output" / "manuscript"
