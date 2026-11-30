@@ -2,7 +2,7 @@
 
 The loader is deliberately strict, so most of this file is negative controls:
 each required key, each wrong type, each out-of-range value must raise. A
-loader that silently defaulted would let ``manuscript/config.yaml`` drift away
+loader that silently defaulted would let ``docs/manuscript/config.yaml`` drift away
 from the computation with every gate still green.
 
 Real YAML files on disk throughout — no mocks, no fake file objects.
@@ -28,7 +28,7 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _raw_config() -> dict:
-    """The real ``manuscript/config.yaml``, parsed."""
+    """The real ``docs/manuscript/config.yaml``, parsed."""
     with DEFAULT_CONFIG_PATH.open("r", encoding="utf-8") as handle:
         data = yaml.safe_load(handle)
     assert isinstance(data, dict)

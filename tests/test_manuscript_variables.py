@@ -1,7 +1,7 @@
 """Manuscript-variable hydration tests for CRAB KEY (dr_no).
 
 Includes the live ``{{TOKEN}}`` cross-reference gate: every token that appears
-in a numbered ``manuscript/[0-9]*.md`` section must exist in the
+in a numbered ``docs/manuscript/[0-9]*.md`` section must exist in the
 ``generate_variables()`` map, so the manuscript can never reference a token the
 code does not produce.
 """
@@ -142,8 +142,8 @@ def test_generate_variables_paper_not_mapping(tmp_path: Path) -> None:
 
 
 def test_resolve_manuscript_tree_substitutes_and_writes(tmp_path: Path) -> None:
-    mdir = tmp_path / "manuscript"
-    mdir.mkdir()
+    mdir = tmp_path / "docs/manuscript"
+    mdir.mkdir(parents=True)
     (mdir / "00_abstract.md").write_text(
         "Hello {{DRNO_CODENAME}} / {{NUM_ISOTOPES}}", encoding="utf-8"
     )
@@ -157,8 +157,8 @@ def test_resolve_manuscript_tree_substitutes_and_writes(tmp_path: Path) -> None:
 
 
 def test_resolve_manuscript_tree_strict_leftover_token_raises(tmp_path: Path) -> None:
-    mdir = tmp_path / "manuscript"
-    mdir.mkdir()
+    mdir = tmp_path / "docs/manuscript"
+    mdir.mkdir(parents=True)
     (mdir / "00_abstract.md").write_text("Value {{UNKNOWN_TOKEN}}", encoding="utf-8")
     with pytest.raises(ValueError, match="UNKNOWN_TOKEN"):
         mv.resolve_manuscript_tree(
@@ -167,8 +167,8 @@ def test_resolve_manuscript_tree_strict_leftover_token_raises(tmp_path: Path) ->
 
 
 def test_resolve_manuscript_tree_draft_allows_leftover(tmp_path: Path) -> None:
-    mdir = tmp_path / "manuscript"
-    mdir.mkdir()
+    mdir = tmp_path / "docs/manuscript"
+    mdir.mkdir(parents=True)
     (mdir / "00_abstract.md").write_text("Value {{UNKNOWN_TOKEN}}", encoding="utf-8")
     out_dir, _ = mv.resolve_manuscript_tree(
         {"DRNO_CODENAME": "x"}, manuscript_dir=mdir, output_dir=tmp_path / "out", strict=False
@@ -194,7 +194,7 @@ def test_every_manuscript_token_is_generated() -> None:
     """Live cross-reference gate: all prose tokens resolve from generate_variables()."""
     variables = mv.generate_variables()
     tokens: set[str] = set()
-    for source in sorted((PACKAGE_ROOT / "manuscript").glob("[0-9][0-9]_*.md")):
+    for source in sorted((PACKAGE_ROOT / "docs/manuscript").glob("[0-9][0-9]_*.md")):
         tokens.update(TOKEN_RE.findall(source.read_text(encoding="utf-8")))
     missing = tokens - set(variables)
     assert not missing, f"manuscript tokens missing from generate_variables(): {sorted(missing)}"
@@ -210,7 +210,7 @@ def test_every_generated_token_is_used_somewhere() -> None:
     """
     variables = mv.generate_variables()
     used: set[str] = set()
-    for source in sorted((PACKAGE_ROOT / "manuscript").glob("[0-9][0-9]_*.md")):
+    for source in sorted((PACKAGE_ROOT / "docs/manuscript").glob("[0-9][0-9]_*.md")):
         used.update(TOKEN_RE.findall(source.read_text(encoding="utf-8")))
     orphans = set(variables) - used
     assert not orphans, f"generated tokens no manuscript section uses: {sorted(orphans)}"
@@ -224,7 +224,7 @@ def test_results_prose_has_no_hand_authored_metrics() -> None:
     inside image paths, figure labels, section numbers, and inline maths are
     stripped before the check; anything left is prose.
     """
-    text = (PACKAGE_ROOT / "manuscript" / "03_results.md").read_text(encoding="utf-8")
+    text = (PACKAGE_ROOT / "docs/manuscript/03_results.md").read_text(encoding="utf-8")
     stripped = TOKEN_RE.sub("<TOKEN>", text)
     stripped = re.sub(r"!\[[^\]]*\]\([^)]*\)(\{[^}]*\})?", "", stripped)  # figures
     stripped = re.sub(r"\[@[^\]]*\]", "", stripped)  # crossrefs
@@ -241,7 +241,7 @@ def test_scenario_tokens_track_the_config(tmp_path: Path) -> None:
     Tokens that were computed once and frozen would satisfy every other test in
     this file while reporting a scenario the package no longer runs.
     """
-    original = (PACKAGE_ROOT / "manuscript" / "config.yaml").read_text(encoding="utf-8")
+    original = (PACKAGE_ROOT / "docs/manuscript/config.yaml").read_text(encoding="utf-8")
     edited = tmp_path / "config.yaml"
     edited.write_text(
         original.replace("wind_speed_m_s: 3.0", "wind_speed_m_s: 9.0"), encoding="utf-8"

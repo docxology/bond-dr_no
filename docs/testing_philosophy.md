@@ -46,7 +46,7 @@ the script smoke tests.
 ## 2. Determinism
 
 Nothing in `src/` draws a random number. The scenario is fixed and declared;
-the seed in `manuscript/config.yaml` is recorded in provenance for audit rather
+the seed in `docs/manuscript/config.yaml` is recorded in provenance for audit rather
 than consumed, and the docs say so rather than implying a stochasticity that is
 not there.
 
@@ -131,7 +131,7 @@ A fourth pins that the token values themselves track the config, so tokens
 cannot be computed once and frozen.
 
 `tests/test_version_identity.py` gates the third-copy problem: `pyproject.toml`,
-`dr_no.__version__`, and `manuscript/config.yaml` must declare one version.
+`dr_no.__version__`, and `docs/manuscript/config.yaml` must declare one version.
 They had already drifted before this gate existed.
 
 ## 5. Coverage gate

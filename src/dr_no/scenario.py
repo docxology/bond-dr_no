@@ -1,8 +1,8 @@
-"""Mission-scenario loading — ``manuscript/config.yaml`` is the source of truth.
+"""Mission-scenario loading — ``docs/manuscript/config.yaml`` is the source of truth.
 
 Every number that parameterises the CRAB KEY assessment (detector geometry,
 source inventory, meteorology, facilities, probe points) is declared once, in
-the ``mission:`` block of ``manuscript/config.yaml``, and read from there by
+the ``mission:`` block of ``docs/manuscript/config.yaml``, and read from there by
 :mod:`dr_no.canonical`, :mod:`dr_no.figures.plots`, and
 :mod:`dr_no.manuscript_variables`. Nothing re-declares a scenario constant in
 Python, so a config edit moves the computation, the figures, and the manuscript
@@ -46,7 +46,7 @@ __all__ = [
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "manuscript" / "config.yaml"
+DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs/manuscript/config.yaml"
 
 _CONTAINMENT_STATES = ("contained", "breached")
 
@@ -324,7 +324,7 @@ class ThreatSpec:
     These are scenario parameters, not Python literals: the band edges that
     separate the five threat levels and the dose-rate that triggers an
     evacuation recommendation are declared in the ``mission.threat`` block of
-    ``manuscript/config.yaml`` and validated here. ``island_assessment``
+    ``docs/manuscript/config.yaml`` and validated here. ``island_assessment``
     accepts them as parameters (pure domain, no config I/O), and
     ``canonical_metrics`` threads them from this spec into the assessment, so
     editing a threshold in config moves the computed island posture.
@@ -406,7 +406,7 @@ class MissionScenario:
 
     @classmethod
     def from_config(cls, raw: Any) -> MissionScenario:
-        """Build the whole scenario from a parsed ``manuscript/config.yaml``."""
+        """Build the whole scenario from a parsed ``docs/manuscript/config.yaml``."""
         config = _as_mapping(raw, "config")
         section = _as_mapping(_require(config, "mission", "config"), "mission")
         where = "mission"
@@ -474,14 +474,14 @@ def _load_scenario_cached(path: Path) -> MissionScenario:
 
 
 def load_scenario(config_path: str | Path | None = None) -> MissionScenario:
-    """Load the CRAB KEY scenario from ``manuscript/config.yaml`` (or an override).
+    """Load the CRAB KEY scenario from ``docs/manuscript/config.yaml`` (or an override).
 
     Results are cached per resolved path: the canonical scenario is read once
     per process, so repeated ``canonical_metrics()`` calls stay cheap and
     byte-identical.
 
     Args:
-        config_path: Override for the default ``manuscript/config.yaml``.
+        config_path: Override for the default ``docs/manuscript/config.yaml``.
 
     Returns:
         The validated :class:`MissionScenario`.

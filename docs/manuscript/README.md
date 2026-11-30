@@ -1,4 +1,4 @@
-# manuscript/ — the CRAB KEY mission report
+# docs/manuscript/ — the CRAB KEY mission report
 
 Numbered markdown sections compose the report; the sidecars configure and
 document it.
