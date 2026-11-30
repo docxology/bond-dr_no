@@ -1,4 +1,4 @@
-# manuscript/ — CRAB KEY mission report
+# docs/manuscript/ — CRAB KEY mission report
 
 Numbered sections (`00_abstract.md` … `99_references.md`) are the rendered
 report; `config.yaml`, `references.bib`, `preamble.md`, `SYNTAX.md`,

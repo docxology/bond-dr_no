@@ -6,7 +6,7 @@ token hydrator (:mod:`dr_no.manuscript_variables`) consume
 can never disagree.
 
 The scenario itself is *not* declared here — it is read from the ``mission:``
-block of ``manuscript/config.yaml`` through :mod:`dr_no.scenario`. This module
+block of ``docs/manuscript/config.yaml`` through :mod:`dr_no.scenario`. This module
 is the computation over that scenario, never a second copy of it.
 
 Pure domain logic: imports only the domain core, no bond_api.
@@ -68,7 +68,7 @@ def scenario_fingerprint(scenario: MissionScenario | None = None) -> str:
     """Stable SHA-256 fingerprint of the declared scenario, truncated to 16 hex digits.
 
     This is the package's provenance stamp. It is a pure function of the
-    committed ``mission:`` block of ``manuscript/config.yaml`` — it identifies
+    committed ``mission:`` block of ``docs/manuscript/config.yaml`` — it identifies
     *what was run*, not *when*, which is why it can appear in persisted
     artifacts without breaking byte-identical regeneration. Editing the
     scenario changes it; rerunning the same scenario never does.
@@ -176,7 +176,7 @@ def canonical_metrics(scenario: MissionScenario | None = None) -> dict[str, Any]
 
     Args:
         scenario: An explicit scenario; defaults to the one declared in
-            ``manuscript/config.yaml``.
+            ``docs/manuscript/config.yaml``.
     """
     spec = scenario if scenario is not None else load_scenario()
     energies, counts = canonical_spectrum(spec)

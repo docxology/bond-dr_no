@@ -16,7 +16,7 @@ path-scoped commits.
 | --- | --- |
 | anything in `src/` or `scripts/` | `architecture.md` |
 | anything in `tests/` | `testing_philosophy.md` |
-| anything in `manuscript/` | `../manuscript/AGENTS.md` and §5 below |
+| anything in `docs/manuscript/` | `manuscript/AGENTS.md` and §5 below |
 | `src/dr_no/mission.py` | `architecture.md` §3 — **frozen surface** |
 
 ## 3. Where things go
@@ -24,7 +24,7 @@ path-scoped commits.
 - **Business logic lives in `src/`.** `scripts/` are argv-forwarding wrappers
   that bootstrap `src/` onto `sys.path` and call into it. If you find yourself
   writing an `if` in `scripts/`, it belongs in `src/`.
-- **Scenario numbers live in `manuscript/config.yaml`**, in the `mission:`
+- **Scenario numbers live in `docs/manuscript/config.yaml`**, in the `mission:`
   block — never as a Python literal. `src/dr_no/scenario.py` loads them.
   Adding a scenario parameter means: add the key to the config, add the field
   and its validation to the matching dataclass, consume it in `canonical.py`,

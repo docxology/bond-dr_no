@@ -1,7 +1,7 @@
 """Tests for :mod:`dr_no.canonical` — the single-source-of-truth metrics.
 
 Beyond shape and sanity, this module pins the *binding* between
-``manuscript/config.yaml`` and the computed metrics: a scenario edit must move
+``docs/manuscript/config.yaml`` and the computed metrics: a scenario edit must move
 the numbers. A metrics layer that ignored its config would pass every shape
 assertion while silently reporting a scenario nobody declared — which is
 exactly the defect this package carried before the scenario loader existed.
@@ -180,7 +180,7 @@ def test_config_file_edit_reaches_the_metrics(tmp_path: Path) -> None:
     The in-memory ``replace`` tests above would still pass if the file loader
     were bypassed entirely, so this one goes through a real file.
     """
-    original = (PACKAGE_ROOT / "manuscript" / "config.yaml").read_text(encoding="utf-8")
+    original = (PACKAGE_ROOT / "docs/manuscript/config.yaml").read_text(encoding="utf-8")
     assert "wind_speed_m_s: 3.0" in original, "config no longer declares the wind speed as expected"
     edited = tmp_path / "config.yaml"
     edited.write_text(
@@ -239,7 +239,7 @@ def test_metrics_quantified_line_matches_declaration() -> None:
 #
 # Before the round-2 fix the threat-band edges and shelter threshold were Python
 # literals in island_assessment.py, breaching the package's own invariant that
-# every scenario number lives in manuscript/config.yaml. They are now declared
+# every scenario number lives in docs/manuscript/config.yaml. They are now declared
 # under mission.threat and threaded through canonical_metrics. These tests bind
 # them: editing a band edge must move the island posture.
 
@@ -266,7 +266,7 @@ def test_declared_threat_band_edges_drive_island_posture() -> None:
 
 def test_threat_config_file_edit_reaches_the_posture(tmp_path: Path) -> None:
     """End-to-end: editing mission.threat in the YAML moves the island posture."""
-    original = (PACKAGE_ROOT / "manuscript" / "config.yaml").read_text(encoding="utf-8")
+    original = (PACKAGE_ROOT / "docs/manuscript/config.yaml").read_text(encoding="utf-8")
     assert "band_edges_sv_s: [1.0e-11, 1.0e-9, 1.0e-7, 1.0e-5]" in original
     edited = tmp_path / "config.yaml"
     edited.write_text(

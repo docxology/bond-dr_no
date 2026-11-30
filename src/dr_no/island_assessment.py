@@ -97,7 +97,7 @@ def facility_threat_level(
 
     ``dose_thresholds`` are the band edges; they default to the module-level
     literal only as a standalone-domain fallback. The mission scenario declares
-    the authoritative edges in ``manuscript/config.yaml`` under
+    the authoritative edges in ``docs/manuscript/config.yaml`` under
     ``mission.threat.band_edges_sv_s`` and :func:`assess_island` threads them
     through — so the canonical posture is config-driven, never baked in here.
     """
@@ -140,7 +140,7 @@ def containment_recommendation(
     otherwise.
 
     Both thresholds are parameters rather than baked-in constants: the mission
-    scenario declares them in ``manuscript/config.yaml`` and they are threaded
+    scenario declares them in ``docs/manuscript/config.yaml`` and they are threaded
     through :func:`assess_island`.
     """
     if dose_rate_sv_s < 0:

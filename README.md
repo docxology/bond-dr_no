@@ -72,7 +72,7 @@ Every module in `src/dr_no/`, and what it computes:
 
 | Module | What it computes |
 | --- | --- |
-| `scenario.py` | Loads and strictly validates the `mission:` block of `manuscript/config.yaml` into frozen dataclasses — the scenario source of truth. |
+| `scenario.py` | Loads and strictly validates the `mission:` block of `docs/manuscript/config.yaml` into frozen dataclasses — the scenario source of truth. |
 | `isotope_profiles.py` | Gamma-spectrum forensics: a 10-isotope emission-line library, detector spectrum synthesis (√E-broadened Gaussian photopeaks), peak detection, ranked isotope identification, and exact activity inversion. |
 | `spectrum_processing.py` | Quantification: least-squares channel→energy calibration (gain, offset, residuals, R²), background-subtracted net photopeak area with Poisson uncertainty, and the Currie minimum detectable activity. |
 | `decay_chain.py` | Time dependence: the Bateman solution over five real parent→daughter chains, activities and populations at *t*, transient-equilibrium ratios, and fraction-remaining / time-to-fraction. |
@@ -140,7 +140,7 @@ computation observed twice.
 
 Every scenario number — detector geometry, source mixture, meteorology,
 facilities, shielding and dose probes, thresholds — lives in the `mission:`
-block of `manuscript/config.yaml`. `scenario.py` loads and validates it; the
+block of `docs/manuscript/config.yaml`. `scenario.py` loads and validates it; the
 metrics, the figures, and the manuscript tokens all read it. The loader **raises**
 on a missing or mistyped key rather than substituting a default, and
 `tests/test_canonical.py` edits the YAML on disk and asserts the metrics move.
@@ -152,7 +152,7 @@ on a missing or mistyped key rather than substituting a default, and
 | `src/dr_no/` | the implementation (see the module table above) |
 | `tests/` | real-data suite; no mock framework, substitutions gated by `tests/test_suite_hygiene.py` |
 | `scripts/` | thin CLIs: `run_mission.py`, `z_generate_manuscript_variables.py`, `z_generate_counts.py` |
-| `manuscript/` | the mission report, `config.yaml` (scenario of record), `references.bib` |
+| `docs/manuscript/` | the mission report, `config.yaml` (scenario of record), `references.bib` |
 | `docs/` | architecture, agent instructions, testing doctrine, live counts |
 | `output/` | regenerable figures, resolved manuscript, token map — disposable |
 
@@ -189,11 +189,13 @@ on a missing or mistyped key rather than substituting a default, and
   token, enforced in both directions plus a bare-numeral scan of the results
   narrative.
 - **One version** — `pyproject.toml`, `dr_no.__version__`, and
-  `manuscript/config.yaml` are gated to agree.
+  `docs/manuscript/config.yaml` are gated to agree.
 - **No template-scaffold lineage** in code or docs.
 
 ## Documentation
 
+
+[Documentation index](docs/README.md).
 - [`docs/agent_instructions.md`](docs/agent_instructions.md) — start here to work in this package.
 - [`docs/architecture.md`](docs/architecture.md) — module-by-module architecture and the frozen protocol.
 - [`docs/testing_philosophy.md`](docs/testing_philosophy.md) — the no-mock / real-data / determinism doctrine.

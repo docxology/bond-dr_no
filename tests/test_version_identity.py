@@ -1,6 +1,6 @@
 """The package version must be declared identically in all three places.
 
-``pyproject.toml``, ``dr_no.__version__``, and ``manuscript/config.yaml`` each
+``pyproject.toml``, ``dr_no.__version__``, and ``docs/manuscript/config.yaml`` each
 carry a version, and each is consumed by something different: the build, the
 mission provenance block, and the manuscript title page. Before this gate
 existed they had already drifted — pyproject and config said ``0.1.0`` while
@@ -28,7 +28,7 @@ def _pyproject_version() -> str:
 
 
 def _config_version() -> str:
-    with (PACKAGE_ROOT / "manuscript" / "config.yaml").open("r", encoding="utf-8") as handle:
+    with (PACKAGE_ROOT / "docs/manuscript/config.yaml").open("r", encoding="utf-8") as handle:
         return str(yaml.safe_load(handle)["paper"]["version"])
 
 
