@@ -105,7 +105,7 @@ uv run python scripts/z_generate_manuscript_variables.py
 
 | Surface | Rule |
 | --- | --- |
-| `src/dr_no/scenario.py` | stdlib + PyYAML. Loads `manuscript/config.yaml`. No `bond_api`. |
+| `src/dr_no/scenario.py` | stdlib + PyYAML. Loads `docs/manuscript/config.yaml`. No `bond_api`. |
 | `isotope_profiles`, `spectrum_processing`, `decay_chain`, `shielding`, `dose_assessment`, `plume_model` | Pure domain: stdlib + numpy. No config I/O, no `bond_api`, no `infrastructure`. |
 | `island_assessment.py` | Pure; may import `plume_model` + `dose_assessment`. No `bond_api`. |
 | `canonical.py` | The single metric pass; imports `scenario` + the domain modules. No `bond_api`. |
@@ -131,7 +131,7 @@ exercised in `tests/test_mission.py` and must keep working.
 
 ## Two invariants that bite
 
-- **Scenario numbers live in `manuscript/config.yaml`**, never as Python
+- **Scenario numbers live in `docs/manuscript/config.yaml`**, never as Python
   literals. Adding one means: config key → dataclass field + validation in
   `scenario.py` → consumption in `canonical.py` → a binding test that moves the
   value and asserts the metric moves.

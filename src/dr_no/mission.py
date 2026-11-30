@@ -48,7 +48,7 @@ _PACKAGE_VERSION = __version__
 
 
 def _seed() -> int:
-    """The mission seed of record, declared in ``manuscript/config.yaml``."""
+    """The mission seed of record, declared in ``docs/manuscript/config.yaml``."""
     return load_scenario().seed
 
 

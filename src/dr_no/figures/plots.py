@@ -52,7 +52,7 @@ def plot_gamma_spectrum(
     mixture, so the published figure was not a picture of the published numbers.
 
     Args:
-        scenario: An explicit scenario; defaults to ``manuscript/config.yaml``.
+        scenario: An explicit scenario; defaults to ``docs/manuscript/config.yaml``.
         output_path: destination PNG path (default ``output/figures/gamma_spectrum.png``).
     """
     spec = scenario if scenario is not None else load_scenario()
@@ -99,7 +99,7 @@ def plot_plume_field(
     used 10 m, so the figure showed a different plume from the one assessed.
 
     Args:
-        scenario: An explicit scenario; defaults to ``manuscript/config.yaml``.
+        scenario: An explicit scenario; defaults to ``docs/manuscript/config.yaml``.
         output_path: destination PNG path (default ``output/figures/plume_field.png``).
     """
     spec = scenario if scenario is not None else load_scenario()
