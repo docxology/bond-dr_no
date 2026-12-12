@@ -23,7 +23,9 @@ That block is the source of truth for the software, not just for the report:
 `figures/plots.py`, and `manuscript_variables.py` all read it. Editing a value
 there moves the computation, the figures, and this report together.
 
-## Regenerating
+## Render
+
+Prerequisites: Python 3.11+ with `uv`; Pandoc 3.x and XeLaTeX for the PDF.
 
 ```bash
 uv run python scripts/z_generate_manuscript_variables.py
@@ -40,3 +42,17 @@ Figures are regenerated separately with
 ## The one rule
 
 Never hand-author a number in a numbered section. See `AGENTS.md`.
+
+## Sections
+
+| File | Section |
+| --- | --- |
+| [00_abstract.md](00_abstract.md) | Abstract |
+| [01_introduction.md](01_introduction.md) | Introduction |
+| [02_methodology.md](02_methodology.md) | Methodology |
+| [03_results.md](03_results.md) | Results |
+| [04_conclusion.md](04_conclusion.md) | Conclusion |
+| [05_experimental_setup.md](05_experimental_setup.md) | Experimental setup |
+| [06_reproducibility.md](06_reproducibility.md) | Reproducibility |
+| [07_scope_and_related_work.md](07_scope_and_related_work.md) | Scope and related work |
+| [99_references.md](99_references.md) | References |
