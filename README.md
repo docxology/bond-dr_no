@@ -173,7 +173,9 @@ on a missing or mistyped key rather than substituting a default, and
 - **Deterministic** — fixed declared scenario, no RNG anywhere in `src/`, and no
   wall clock anywhere in a persisted artifact: not in a metric, not in the
   provenance hash, not in the token map, not in a rendered manuscript section.
-  Regenerating the tree writes byte-identical bytes.
+  Regenerating the tree in the same Python and numpy environment writes
+  byte-identical bytes; environment versions are persisted, so no cross-machine
+  byte equality is claimed.
   [`tests/test_regeneration_determinism.py`](tests/test_regeneration_determinism.py)
   proves it the only way it can be proved — by running the generator twice on
   the real clock and diffing what it wrote. Provenance is carried by

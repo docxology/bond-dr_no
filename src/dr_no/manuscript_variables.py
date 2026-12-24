@@ -13,6 +13,7 @@ wrapper). Live cross-reference gate: ``tests/test_manuscript_variables.py``.
 from __future__ import annotations
 
 import math
+import os
 import platform
 import re
 from pathlib import Path
@@ -20,7 +21,7 @@ from typing import Any
 
 import yaml
 
-from dr_no import CODENAME, FILM
+from dr_no import FILM
 from dr_no.canonical import canonical_metrics, scenario_fingerprint
 from dr_no.decay_chain import chain_names, decay_chains, lookup_chain
 from dr_no.dose_assessment import specific_gamma_constant
@@ -39,6 +40,7 @@ __all__ = [
 ]
 
 _TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
+_MARKDOWN_LINK_RE = re.compile(r"(!?\[[^\]]*\]\()([^\s)]+)(\))")
 
 
 def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, Any]:
@@ -86,7 +88,7 @@ def generate_variables(
         "DRNO_SUBTITLE": str(paper.get("subtitle", "")),
         "DRNO_VERSION": str(paper.get("version", "")),
         "DRNO_FILM": FILM,
-        "DRNO_CODENAME": CODENAME,
+        "DRNO_CODENAME": scenario.codename,
         "MISSION_SEED": str(scenario.seed),
         # --- library surface ------------------------------------------------
         "NUM_ISOTOPES": str(len(library)),
@@ -149,7 +151,9 @@ def generate_variables(
         "TRANSMISSION_SHIELD_PCT": f"{float(metrics['transmission_shield']) * 100.0:.2f}",
         "EXTERNAL_DOSE_PROBE_MSV_H": _sci(float(metrics["external_dose_probe_msv_h"])),
         "GAMMA_CONSTANT_PROBE": f"{specific_gamma_constant(probe.isotope):.3f}",
-        "PEAK_CONCENTRATION_BQ_M3": _sci(float(metrics["peak_concentration_bq_m3"])),
+        "NEAREST_FACILITY_PEAK_CONCENTRATION_BQ_M3": _sci(
+            float(metrics["nearest_facility_peak_concentration_bq_m3"])
+        ),
         "ISLAND_THREAT": str(metrics["island_threat"]),
         "DOWNWIND_EXTENT_M": f"{float(metrics['downwind_extent_m']):.0f}",
         "ACTION_THRESHOLD_VERDICT": _threshold_verdict(float(metrics["downwind_extent_m"])),
@@ -235,6 +239,22 @@ def _import_version(module: str) -> str:
     return str(version)
 
 
+def _rewrite_relative_links(text: str, source_dir: Path, output_dir: Path) -> str:
+    """Rewrite local Markdown targets so they resolve from the resolved copy."""
+    output_root = output_dir.resolve()
+
+    def replace(match: re.Match[str]) -> str:
+        prefix, target, suffix = match.groups()
+        if target.startswith(("#", "/", "//", "http://", "https://", "mailto:", "data:")):
+            return match.group(0)
+        path_part, separator, fragment = target.partition("#")
+        rewritten = os.path.relpath((source_dir / path_part).resolve(), output_root)
+        rewritten = rewritten.replace(os.sep, "/") + (separator + fragment if separator else "")
+        return f"{prefix}{rewritten}{suffix}"
+
+    return _MARKDOWN_LINK_RE.sub(replace, text)
+
+
 def resolve_manuscript_tree(
     variables: dict[str, str],
     *,
@@ -245,8 +265,9 @@ def resolve_manuscript_tree(
     """Copy each ``NN_*.md`` manuscript section to ``output/manuscript/``, substituting tokens.
 
     Only numbered section files are copied (not sidecars such as ``SYNTAX.md``).
-    In strict mode any leftover ``{{TOKEN}}`` fails resolution so the manuscript
-    can never render with raw braces.
+    Relative Markdown links are rewritten so image and link targets resolve from
+    the generated copy. In strict mode any leftover ``{{TOKEN}}`` fails
+    resolution so the manuscript can never render with raw braces.
 
     Returns the output directory and the sorted list of resolved file names.
     """
@@ -264,6 +285,7 @@ def resolve_manuscript_tree(
         unresolved = sorted(set(_TOKEN_RE.findall(text)))
         if unresolved and strict:
             raise ValueError(f"unresolved manuscript tokens in {source.name}: {unresolved}")
+        text = _rewrite_relative_links(text, source.parent, output_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
         (output_dir / source.name).write_text(text, encoding="utf-8")
         resolved.append(source.name)

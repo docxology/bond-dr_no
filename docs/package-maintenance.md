@@ -1,7 +1,9 @@
 # Maintain the dr_no package
 
 The distribution at this revision is `dr_no` 0.3.0, with
-Python compatibility `>=3.11`. This checkout selects Python 3.15 in [`.python-version`](../.python-version).
+Python compatibility `>=3.11`. This checkout selects Python 3.15 in
+[`.python-version`](../.python-version), and CI exercises both the 3.11 floor
+and 3.15.
 [Project metadata](../pyproject.toml) declares the package and compatibility.
 [The lockfile](../uv.lock) records resolved dependency versions and sources.
 

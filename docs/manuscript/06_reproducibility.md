@@ -39,8 +39,11 @@ uv run python scripts/z_generate_manuscript_variables.py   # tokens + resolved s
 
 None of these consult wall-clock state or draw a random number, so every
 persisted artifact — the token map, the resolved manuscript sections, and the
-mission report — is byte-identical across repeated runs. There is no exception:
-no timestamp is written anywhere under `output/`.
+mission report — is byte-identical across repeated runs in the same Python and
+numpy environment. The persisted environment tokens intentionally make bytes
+environment-dependent; no cross-machine byte equality is claimed. There is no
+exception within a fixed environment: no timestamp is written anywhere under
+`output/`.
 
 Provenance is carried instead by `{{SCENARIO_FINGERPRINT}}`, the truncated
 SHA-256 of the declared scenario. It answers *what was run* rather than *when*,
