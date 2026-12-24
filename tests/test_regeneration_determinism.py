@@ -1,12 +1,14 @@
 """Regeneration determinism — the gate that binds the byte-identical claim.
 
-The manuscript (§6.2), `README.md`, and `docs/testing_philosophy.md` all state
-that regenerating CRAB KEY's artifacts reproduces them byte for byte. That
-claim was false for a long time and no test noticed: `generate_variables()`
-hydrated a `GENERATION_TIMESTAMP` from `datetime.now()` straight into
-`output/data/manuscript_variables.json` and into the resolved
-`output/manuscript/06_reproducibility.md`, so every rerun wrote different
-bytes.
+The manuscript (§6.2), `README.md`, and `docs/testing_philosophy.md` state
+that regenerating CRAB KEY's artifacts reproduces them byte for byte *within a
+fixed Python and numpy environment*. The persisted environment-version tokens
+intentionally prevent cross-machine byte equality, so that is the exact claim
+this gate supports. A clock-derived value would still break fixed-environment
+byte identity: `generate_variables()` once hydrated a `GENERATION_TIMESTAMP`
+from `datetime.now()` straight into `output/data/manuscript_variables.json` and
+the resolved `output/manuscript/06_reproducibility.md`, so every rerun wrote
+different bytes.
 
 It survived because the only assertion touching the token was a shape check:
 `test_generate_variables_returns_expected_tokens` asserted the key was present

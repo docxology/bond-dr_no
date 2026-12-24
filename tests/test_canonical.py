@@ -25,7 +25,7 @@ from dr_no.canonical import (
     line_intensity,
 )
 from dr_no.island_assessment import THREAT_RANK
-from dr_no.isotope_profiles import DetectedPeak
+from dr_no.isotope_profiles import DetectedPeak, isotope_library
 from dr_no.scenario import load_scenario
 from dr_no.spectrum_processing import minimum_detectable_activity, net_peak_area
 
@@ -49,7 +49,7 @@ _REQUIRED_KEYS = {
     "tvl_cm",
     "transmission_shield",
     "external_dose_probe_msv_h",
-    "peak_concentration_bq_m3",
+    "nearest_facility_peak_concentration_bq_m3",
     "island_threat",
     "downwind_extent_m",
     "containment_actions",
@@ -120,8 +120,8 @@ def test_declared_release_rate_drives_plume_concentration() -> None:
     doubled = replace(
         scenario, plume=replace(scenario.plume, source_Q_bq_s=scenario.plume.source_Q_bq_s * 2.0)
     )
-    base = canonical_metrics(scenario)["peak_concentration_bq_m3"]
-    scaled = canonical_metrics(doubled)["peak_concentration_bq_m3"]
+    base = canonical_metrics(scenario)["nearest_facility_peak_concentration_bq_m3"]
+    scaled = canonical_metrics(doubled)["nearest_facility_peak_concentration_bq_m3"]
     assert scaled == pytest.approx(2.0 * base, rel=1e-12)
 
 
@@ -190,10 +190,19 @@ def test_config_file_edit_reaches_the_metrics(tmp_path: Path) -> None:
     faster_wind = load_scenario(edited)
     assert faster_wind.plume.wind_speed_m_s == 6.0
     # Concentration is inversely proportional to wind speed: doubling u halves C.
-    base = canonical_metrics()["peak_concentration_bq_m3"]
-    assert canonical_metrics(faster_wind)["peak_concentration_bq_m3"] == pytest.approx(
-        base / 2.0, rel=1e-12
+    base = canonical_metrics()["nearest_facility_peak_concentration_bq_m3"]
+    assert canonical_metrics(faster_wind)["nearest_facility_peak_concentration_bq_m3"] == (
+        pytest.approx(base / 2.0, rel=1e-12)
     )
+
+
+def test_nearest_facility_concentration_is_facility_order_independent() -> None:
+    """Reordering equivalent facilities must not move the reported transect."""
+    scenario = load_scenario()
+    reversed_order = replace(scenario, facilities=tuple(reversed(scenario.facilities)))
+    base = canonical_metrics(scenario)["nearest_facility_peak_concentration_bq_m3"]
+    reordered = canonical_metrics(reversed_order)["nearest_facility_peak_concentration_bq_m3"]
+    assert reordered == pytest.approx(base, rel=1e-12)
 
 
 # --- guards -------------------------------------------------------------------
@@ -232,8 +241,30 @@ def test_line_intensity_unknown_isotope_raises() -> None:
 def test_metrics_quantified_line_matches_declaration() -> None:
     scenario = load_scenario()
     metrics = canonical_metrics(scenario)
+    expected_energy = isotope_library()[scenario.quantified_line].strongest_line()[0]
     assert metrics["quantified_line"] == scenario.quantified_line
-    assert metrics["quantified_line_energy_kev"] in scenario.calibration_lines_keV
+    assert metrics["quantified_line_energy_kev"] == pytest.approx(expected_energy)
+
+
+def test_quantified_line_does_not_depend_on_calibration_lines() -> None:
+    """Removing Cs-137 from calibration must still quantify the Cs-137 photon.
+
+    The old code fell back to the nearest calibration line, silently reporting a
+    Co-60 net area and MDA under the Cs-137 label.
+    """
+    scenario = load_scenario()
+    co_only = replace(scenario, calibration_lines_keV=(1173.24, 1332.50))
+    metrics = canonical_metrics(co_only)
+    expected_energy = isotope_library()["Cs-137"].strongest_line()[0]
+    assert metrics["quantified_line_energy_kev"] == pytest.approx(expected_energy)
+    assert metrics["quantified_line_energy_kev"] not in co_only.calibration_lines_keV
+    expected_area = (
+        co_only.source_activities_bq["Cs-137"]
+        * co_only.detector.acquisition_time_s
+        * co_only.detector.detector_efficiency
+        * line_intensity("Cs-137", expected_energy)
+    )
+    assert metrics["net_area_quantified"] == pytest.approx(expected_area, rel=1e-3)
 
 
 def test_quantified_area_matches_the_analytical_line_area() -> None:

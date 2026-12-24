@@ -15,7 +15,7 @@ acquisition, then runs the identification pipeline end to end.
 [@fig:spectrum] shows the synthesized spectrum with every detected photopeak
 marked and the top-scoring identification annotated.
 
-![Synthesized gamma spectrum with detected peaks and top identification.](../output/figures/gamma_spectrum.png){#fig:spectrum}
+![Synthesized gamma spectrum with detected peaks and top identification.](../../output/figures/gamma_spectrum.png){#fig:spectrum}
 
 The pipeline resolves {{DETECTED_PEAKS}} photopeaks on the
 {{DETECTOR_BINS}}-bin grid spanning
@@ -39,13 +39,13 @@ The same scenario runs the Gaussian-plume model for a release of
 ground-level concentration field: the plume is advected downwind and spreads
 crosswind, decaying away from the source in the far field.
 
-![Gaussian-plume ground-level concentration field (Bq/m^3).](../output/figures/plume_field.png){#fig:plume}
+![Gaussian-plume ground-level concentration field (Bq/m^3).](../../output/figures/plume_field.png){#fig:plume}
 
 Because the release is elevated, the ground-level centreline profile is **not**
 monotonic: it is effectively zero at the stack, where the plume is still aloft,
 rises to a maximum once vertical spreading brings it to ground, and only then
 decays. At the nearest facility's downwind distance the maximum ground-level
-concentration on a crosswind transect is {{PEAK_CONCENTRATION_BQ_M3}} Bq/m³.
+concentration on a crosswind transect is {{NEAREST_FACILITY_PEAK_CONCENTRATION_BQ_M3}} Bq/m³.
 Measured against the declared action threshold of
 {{ACTION_CONCENTRATION_BQ_M3}} Bq/m³, the centreline profile
 {{ACTION_THRESHOLD_VERDICT}}, so the reported downwind extent is
@@ -95,7 +95,7 @@ Time dependence matters: for the {{DECAY_CHAIN_PROJECTED}} chain
 {{PARENT_FRACTION_REMAINING_PCT}}% of the parent activity survives
 {{DECAY_ELAPSED_DAYS}} days, as [@fig:decay] shows.
 
-![Parent and daughter activity over 72 h for the projected decay chain.](../output/figures/decay_curves.png){#fig:decay}
+![Parent and daughter activity over 72 h for the projected decay chain.](../../output/figures/decay_curves.png){#fig:decay}
 
 Shielding engineering closes the assessment: the half-value layer of
 {{SHIELD_MATERIAL}} at {{SHIELD_ENERGY_KEV}} keV is {{HVL_CM}} cm, and

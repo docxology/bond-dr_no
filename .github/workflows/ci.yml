@@ -10,7 +10,12 @@ permissions:
 
 jobs:
   verification:
+    name: verification (${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.15"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -18,7 +23,7 @@ jobs:
       - name: Install uv and Python
         uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.15"
+          python-version: ${{ matrix.python-version }}
           enable-cache: true
 
       - name: Install dependencies

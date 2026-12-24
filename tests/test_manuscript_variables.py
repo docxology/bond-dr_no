@@ -9,6 +9,8 @@ code does not produce.
 from __future__ import annotations
 
 import re
+import subprocess
+import sys
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -63,7 +65,7 @@ def test_generate_variables_returns_expected_tokens() -> None:
         "TRANSMISSION_SHIELD_PCT",
         "EXTERNAL_DOSE_PROBE_MSV_H",
         "GAMMA_CONSTANT_PROBE",
-        "PEAK_CONCENTRATION_BQ_M3",
+        "NEAREST_FACILITY_PEAK_CONCENTRATION_BQ_M3",
         "ISLAND_THREAT",
         "DOWNWIND_EXTENT_M",
         "CONTAINMENT_ACTIONS_CSV",
@@ -105,6 +107,21 @@ def test_scenario_fingerprint_moves_when_the_scenario_moves() -> None:
     scenario = load_scenario()
     perturbed = replace(scenario, seed=scenario.seed + 1)
     assert scenario_fingerprint(perturbed) != baseline
+
+
+def test_codename_token_comes_from_the_scenario_file(tmp_path: Path) -> None:
+    """A codename edit must move both the rendered token and its provenance."""
+    original = (PACKAGE_ROOT / "docs/manuscript/config.yaml").read_text(encoding="utf-8")
+    edited = tmp_path / "config.yaml"
+    edited.write_text(
+        original.replace('codename: "CRAB KEY"', 'codename: "OTHER NAME"'),
+        encoding="utf-8",
+    )
+    base = mv.generate_variables()
+    moved = mv.generate_variables(config_path=edited)
+    assert base["DRNO_CODENAME"] == "CRAB KEY"
+    assert moved["DRNO_CODENAME"] == "OTHER NAME"
+    assert moved["SCENARIO_FINGERPRINT"] != base["SCENARIO_FINGERPRINT"]
 
 
 def test_generate_variables_stability_classes() -> None:
@@ -174,6 +191,57 @@ def test_resolve_manuscript_tree_draft_allows_leftover(tmp_path: Path) -> None:
         {"DRNO_CODENAME": "x"}, manuscript_dir=mdir, output_dir=tmp_path / "out", strict=False
     )
     assert "{{UNKNOWN_TOKEN}}" in (out_dir / "00_abstract.md").read_text(encoding="utf-8")
+
+
+def test_resolve_manuscript_tree_rewrites_relative_links(tmp_path: Path) -> None:
+    """Figure links must resolve both at the source and in the generated copy."""
+    mdir = tmp_path / "docs/manuscript"
+    mdir.mkdir(parents=True)
+    figure = tmp_path / "output/figures/plot.png"
+    figure.parent.mkdir(parents=True)
+    figure.write_bytes(b"png")
+    (mdir / "03_results.md").write_text(
+        "![Plot](../../output/figures/plot.png){#fig:plot}\n"
+        "[External](https://example.com) [Anchor](#fig:plot)",
+        encoding="utf-8",
+    )
+    out_dir = tmp_path / "output/manuscript"
+    mv.resolve_manuscript_tree({}, manuscript_dir=mdir, output_dir=out_dir)
+    rendered = (out_dir / "03_results.md").read_text(encoding="utf-8")
+    assert "../figures/plot.png" in rendered
+    assert "[External](https://example.com)" in rendered
+    assert "[Anchor](#fig:plot)" in rendered
+    assert (out_dir / "../figures/plot.png").resolve() == figure.resolve()
+
+
+def test_manuscript_links_resolve_after_rendering(tmp_path: Path) -> None:
+    """Every local image/link target resolves from source and resolved copies."""
+    render = subprocess.run(
+        [sys.executable, str(PACKAGE_ROOT / "scripts/run_mission.py"), "render"],
+        cwd=str(PACKAGE_ROOT),
+        capture_output=True,
+        text=True,
+        timeout=180,
+        check=False,
+    )
+    assert render.returncode == 0, render.stderr
+    out_dir, _ = mv.resolve_manuscript_tree(
+        mv.generate_variables(),
+        output_dir=tmp_path / "output/manuscript",
+    )
+    link_re = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
+    manuscript_dir = PACKAGE_ROOT / "docs/manuscript"
+    for document in [
+        *sorted(manuscript_dir.glob("[0-9][0-9]_*.md")),
+        *sorted(out_dir.glob("*.md")),
+    ]:
+        for target in link_re.findall(document.read_text(encoding="utf-8")):
+            if target.startswith(("#", "http://", "https://", "mailto:", "data:")):
+                continue
+            target_path = target.partition("#")[0]
+            assert (document.parent / target_path).resolve().is_file(), (
+                f"{document.name} links to missing target {target}"
+            )
 
 
 def test_import_version_missing_module_raises() -> None:
@@ -251,7 +319,9 @@ def test_scenario_tokens_track_the_config(tmp_path: Path) -> None:
     assert base["PLUME_WIND_SPEED_M_S"] == "3"
     assert moved["PLUME_WIND_SPEED_M_S"] == "9"
     # A faster wind dilutes the plume, so the reported concentration must drop.
-    assert float(moved["PEAK_CONCENTRATION_BQ_M3"]) < float(base["PEAK_CONCENTRATION_BQ_M3"])
+    assert float(moved["NEAREST_FACILITY_PEAK_CONCENTRATION_BQ_M3"]) < float(
+        base["NEAREST_FACILITY_PEAK_CONCENTRATION_BQ_M3"]
+    )
 
 
 def test_library_line_bounds_are_the_real_extremes() -> None:

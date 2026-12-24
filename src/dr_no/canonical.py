@@ -153,9 +153,8 @@ def _calibration_from_peaks(
 
 
 def _quantified_line_energy(scenario: MissionScenario) -> float:
-    """The declared calibration line closest to the quantified isotope's strongest line."""
-    strongest = isotope_library()[scenario.quantified_line].strongest_line()[0]
-    return min(scenario.calibration_lines_keV, key=lambda e: abs(e - strongest))
+    """The quantified isotope's strongest emission line, in keV."""
+    return isotope_library()[scenario.quantified_line].strongest_line()[0]
 
 
 def canonical_metrics(scenario: MissionScenario | None = None) -> dict[str, Any]:
@@ -172,7 +171,8 @@ def canonical_metrics(scenario: MissionScenario | None = None) -> dict[str, Any]
     * shielding: half-value layer, tenth-value layer, and the transmission of
       the declared barrier;
     * dose: unshielded external dose rate at the declared probe distance;
-    * island: plume peak concentration, threat level, downwind extent, and the
+    * island: plume peak concentration on the crosswind transect at the nearest
+      facility's downwind distance, threat level, downwind extent, and the
       per-facility containment actions.
 
     Args:
@@ -241,8 +241,9 @@ def canonical_metrics(scenario: MissionScenario | None = None) -> dict[str, Any]
         stability=spec.plume.stability,
         release_height_m=spec.plume.release_height_m,
     )
+    nearest_facility = min(facilities, key=lambda facility: facility.x_m)
     max_plume = find_ground_level_max(
-        facilities[0].x_m,
+        nearest_facility.x_m,
         Q=spec.plume.source_Q_bq_s,
         u=spec.plume.wind_speed_m_s,
         stability=spec.plume.stability,
@@ -275,7 +276,7 @@ def canonical_metrics(scenario: MissionScenario | None = None) -> dict[str, Any]
         "tvl_cm": tvl,
         "transmission_shield": transmission,
         "external_dose_probe_msv_h": dose_at_probe,
-        "peak_concentration_bq_m3": max_plume.max_concentration,
+        "nearest_facility_peak_concentration_bq_m3": max_plume.max_concentration,
         "island_threat": assessment.overall_level,
         "downwind_extent_m": assessment.downwind_contamination_m,
         "containment_actions": dict(assessment.containment_actions),

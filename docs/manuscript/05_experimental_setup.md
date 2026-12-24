@@ -51,11 +51,14 @@ asserting the metrics move.
 
 ## 5.3 Determinism and reproducibility
 
-No random draws are made anywhere in the computation path, so the mission
-report is byte-identical across runs and machines. The declared seed
-({{MISSION_SEED}}) is recorded in the provenance block for audit rather than
-consumed by any generator — there is nothing stochastic for it to seed, and
-saying so is more useful than implying a randomness that does not exist.
+No random draws are made anywhere in the computation path, so repeated runs in
+the same Python and numpy environment produce byte-identical artifacts. The
+environment versions are recorded in those artifacts, so the guarantee is
+limited to a fixed environment rather than claimed across machines. The
+declared seed ({{MISSION_SEED}}) is recorded in the provenance block for audit
+rather than consumed by any generator — there is nothing stochastic for it to
+seed, and saying so is more useful than implying a randomness that does not
+exist.
 
 Wall-clock time is never persisted into artifacts: the provenance block carries
 a fixed `wall_time_s` of zero and a stable input hash taken over the whole
