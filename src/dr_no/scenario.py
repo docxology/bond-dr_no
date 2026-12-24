@@ -159,7 +159,7 @@ class DetectorSpec:
         return {
             "acquisition_time_s": self.acquisition_time_s,
             "detector_efficiency": self.detector_efficiency,
-            "resolution_at_1332": self.resolution_at_1332_keV,
+            "resolution_at_1332_keV": self.resolution_at_1332_keV,
             "energy_min_keV": self.energy_min_keV,
             "energy_max_keV": self.energy_max_keV,
             "bins": float(self.bins),
@@ -198,7 +198,7 @@ class PlumeSpec:
     def as_payload(self) -> dict[str, float | str]:
         """JSON-safe mapping used for mission assets and the provenance hash."""
         return {
-            "source_Q": self.source_Q_bq_s,
+            "source_Q_bq_s": self.source_Q_bq_s,
             "wind_speed_m_s": self.wind_speed_m_s,
             "stability": self.stability,
             "release_height_m": self.release_height_m,
@@ -266,6 +266,13 @@ class DecayProjectionSpec:
             elapsed_days=_as_float(_require(section, "elapsed_days", where), where),
         )
 
+    def as_payload(self) -> dict[str, float | str]:
+        """JSON-safe mapping used for the provenance hash."""
+        return {
+            "chain": self.chain,
+            "elapsed_days": self.elapsed_days,
+        }
+
 
 @dataclass(frozen=True)
 class ShieldingProbeSpec:
@@ -294,6 +301,16 @@ class ShieldingProbeSpec:
             tvl_energy_MeV=_as_float(_require(section, "tvl_energy_MeV", where), where),
         )
 
+    def as_payload(self) -> dict[str, float | str]:
+        """JSON-safe mapping used for the provenance hash."""
+        return {
+            "material": self.material,
+            "thickness_cm": self.thickness_cm,
+            "hvl_energy_MeV": self.hvl_energy_MeV,
+            "tvl_material": self.tvl_material,
+            "tvl_energy_MeV": self.tvl_energy_MeV,
+        }
+
 
 @dataclass(frozen=True)
 class DosePropeSpec:
@@ -315,6 +332,13 @@ class DosePropeSpec:
             isotope=_as_str(_require(section, "isotope", where), where),
             distance_m=_as_float(_require(section, "distance_m", where), where),
         )
+
+    def as_payload(self) -> dict[str, float | str]:
+        """JSON-safe mapping used for the provenance hash."""
+        return {
+            "isotope": self.isotope,
+            "distance_m": self.distance_m,
+        }
 
 
 @dataclass(frozen=True)
@@ -450,17 +474,19 @@ class MissionScenario:
     def as_payload(self) -> dict[str, object]:
         """JSON-safe mapping of the whole scenario (the provenance hash input)."""
         return {
+            "codename": self.codename,
+            "seed": self.seed,
             "spectrum": dict(self.source_activities_bq),
             "detector": self.detector.as_payload(),
+            "calibration_lines_keV": list(self.calibration_lines_keV),
+            "quantified_line": self.quantified_line,
             "plume": self.plume.as_payload(),
             "facilities": [facility.as_payload() for facility in self.facilities],
             "action_concentration_bq_m3": self.action_concentration_bq_m3,
             "threat": self.threat.as_payload(),
-            "decay_projection": {
-                "chain": self.decay_projection.chain,
-                "elapsed_days": self.decay_projection.elapsed_days,
-            },
-            "seed": self.seed,
+            "decay_projection": self.decay_projection.as_payload(),
+            "shielding_probe": self.shielding_probe.as_payload(),
+            "external_dose_probe": self.external_dose_probe.as_payload(),
         }
 
 

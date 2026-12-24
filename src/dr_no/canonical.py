@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from typing import Any
 
 import numpy as np
@@ -25,6 +26,7 @@ from dr_no.dose_assessment import external_dose_rate, specific_gamma_constant
 from dr_no.island_assessment import DetectedFacility, Meteorology, assess_island
 from dr_no.isotope_profiles import (
     DetectedPeak,
+    _fwhm_at,
     detect_peaks,
     identify_isotopes,
     isotope_library,
@@ -54,9 +56,8 @@ BACKGROUND_LEVEL = 50.0
 #: Tolerance (keV) for pairing a detected peak with a declared calibration line.
 _CALIBRATION_MATCH_KEV = 3.0
 
-#: Energy (keV) above which spectrum bins are treated as background-only when
-#: estimating B for the Currie detection limit.
-_BACKGROUND_WINDOW_MIN_KEV = 2500.0
+#: Quantification region half-width, in Gaussian sigmas around the peak centroid.
+_PEAK_WINDOW_SIGMA = 4.5
 
 
 def canonical_scenario(scenario: MissionScenario | None = None) -> dict[str, object]:
@@ -192,11 +193,12 @@ def canonical_metrics(scenario: MissionScenario | None = None) -> dict[str, Any]
     quantified = spec.quantified_line
     quantified_energy = _quantified_line_energy(spec)
     peak_index = int(np.argmin(np.abs(energies - quantified_energy)))
-    area = net_peak_area(energies, counts, peak_index)
-    tail = counts[energies > _BACKGROUND_WINDOW_MIN_KEV]
-    background = float(tail.mean()) if tail.size else BACKGROUND_LEVEL
+    bin_width = float(np.mean(np.diff(energies)))
+    sigma = _fwhm_at(quantified_energy, spec.detector.resolution_at_1332_keV) / 2.3548
+    half_width = max(3, math.ceil(_PEAK_WINDOW_SIGMA * sigma / bin_width))
+    area = net_peak_area(energies, counts, peak_index, half_width=half_width)
     mda = minimum_detectable_activity(
-        background,
+        area.background_counts,
         acquisition_time_s=spec.detector.acquisition_time_s,
         detector_efficiency=spec.detector.detector_efficiency,
         gamma_intensity=line_intensity(quantified, quantified_energy),

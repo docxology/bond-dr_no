@@ -8,6 +8,7 @@ mocks — the provider and registries are real, deterministic implementations.
 from __future__ import annotations
 
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -28,7 +29,9 @@ from dr_no.mission import (
     GADGETS,
     MISSION_REGISTRY,
     _input_hash,
+    _plan_for,
     _seed,
+    _validate_plan_against_scenario,
 )
 from dr_no.mission import (
     MissionProvider as DrNoProvider,
@@ -71,6 +74,52 @@ def test_plan(provider: DrNoProvider) -> None:
     assert isinstance(plan, MissionPlan)
     names = [step.name for step in plan.steps]
     assert names == ["spectrum", "identify", "quantify", "decay", "shield", "plume", "assess"]
+
+
+def test_plan_parameters_come_from_the_scenario(provider: DrNoProvider) -> None:
+    """The emitted plan must name the declared line, chain, and shield material."""
+    scenario = load_scenario()
+    params = {step.name: step.params for step in provider.plan(provider.brief()).steps}
+    assert params["quantify"] == {"line": scenario.quantified_line}
+    assert params["decay"] == {"chain": scenario.decay_projection.chain}
+    assert params["shield"] == {"material": scenario.shielding_probe.material}
+
+
+def test_config_edit_changes_emitted_plan_parameters(tmp_path: Path) -> None:
+    """Editing the scenario YAML must change the emitted plan, not a stale literal."""
+    original = (ROOT / "docs/manuscript/config.yaml").read_text(encoding="utf-8")
+    edited = tmp_path / "config.yaml"
+    edited.write_text(
+        original.replace('quantified_line: "Cs-137"', 'quantified_line: "Co-60"')
+        .replace('chain: "I-131/Xe-131m"', 'chain: "Mo-99/Tc-99m"')
+        .replace('material: "lead"', 'material: "iron"'),
+        encoding="utf-8",
+    )
+    scenario = load_scenario(edited)
+    params = {step.name: step.params for step in _plan_for(scenario).steps}
+    assert params["quantify"] == {"line": "Co-60"}
+    assert params["decay"] == {"chain": "Mo-99/Tc-99m"}
+    assert params["shield"] == {"material": "iron"}
+    _validate_plan_against_scenario(_plan_for(scenario), scenario)
+
+
+def test_execute_rejects_plan_that_disagrees_with_scenario(provider: DrNoProvider) -> None:
+    """A stale plan must fail loudly instead of being executed beside fresh results."""
+    scenario = load_scenario()
+    wrong_line = "Co-60" if scenario.quantified_line == "Cs-137" else "Cs-137"
+    plan = provider.plan(provider.brief())
+    steps = list(plan.steps)
+    quantify = next(step for step in steps if step.name == "quantify")
+    steps[steps.index(quantify)] = replace(quantify, params={"line": wrong_line})
+    with pytest.raises(ValueError, match="does not match"):
+        provider.execute(replace(plan, steps=tuple(steps)))
+
+
+def test_execute_rejects_plan_missing_a_required_step(provider: DrNoProvider) -> None:
+    plan = provider.plan(provider.brief())
+    trimmed = replace(plan, steps=tuple(step for step in plan.steps if step.name != "shield"))
+    with pytest.raises(ValueError, match="missing"):
+        provider.execute(trimmed)
 
 
 def test_execute(provider: DrNoProvider) -> None:

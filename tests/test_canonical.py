@@ -27,6 +27,7 @@ from dr_no.canonical import (
 from dr_no.island_assessment import THREAT_RANK
 from dr_no.isotope_profiles import DetectedPeak
 from dr_no.scenario import load_scenario
+from dr_no.spectrum_processing import minimum_detectable_activity, net_peak_area
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 
@@ -157,9 +158,9 @@ def test_declared_elapsed_time_drives_decay_projection() -> None:
 
 def test_declared_detector_bins_drive_the_grid() -> None:
     scenario = load_scenario()
-    coarse = replace(scenario, detector=replace(scenario.detector, bins=301))
-    assert detector_energy_grid(coarse).size == 301
-    assert canonical_spectrum(coarse)[1].size == 301
+    finer = replace(scenario, detector=replace(scenario.detector, bins=5000))
+    assert detector_energy_grid(finer).size == 5000
+    assert canonical_spectrum(finer)[1].size == 5000
 
 
 def test_declared_action_concentration_drives_downwind_extent() -> None:
@@ -233,6 +234,54 @@ def test_metrics_quantified_line_matches_declaration() -> None:
     metrics = canonical_metrics(scenario)
     assert metrics["quantified_line"] == scenario.quantified_line
     assert metrics["quantified_line_energy_kev"] in scenario.calibration_lines_keV
+
+
+def test_quantified_area_matches_the_analytical_line_area() -> None:
+    """The configured Cs-137 net area must equal A * t * efficiency * intensity."""
+    scenario = load_scenario()
+    metrics = canonical_metrics(scenario)
+    expected = (
+        scenario.source_activities_bq["Cs-137"]
+        * scenario.detector.acquisition_time_s
+        * scenario.detector.detector_efficiency
+        * line_intensity("Cs-137", metrics["quantified_line_energy_kev"])
+    )
+    assert metrics["net_area_quantified"] == pytest.approx(expected, rel=1e-3)
+
+
+def test_canonical_mda_uses_peak_region_background() -> None:
+    """The Currie MDA must use the background under the peak, not a distant tail.
+
+    The old code estimated B from the mean of bins above 2500 keV (50 counts),
+    understating the MDA relative to the real peak region. The canonical value
+    must now reconcile with ``net_peak_area().background_counts``.
+    """
+    scenario = load_scenario()
+    metrics = canonical_metrics(scenario)
+    energies, counts = canonical_spectrum(scenario)
+    peak_index = int(np.argmin(np.abs(energies - metrics["quantified_line_energy_kev"])))
+    area = net_peak_area(energies, counts, peak_index, half_width=5)
+    assert area.background_counts > 50.0
+    expected = minimum_detectable_activity(
+        area.background_counts,
+        acquisition_time_s=scenario.detector.acquisition_time_s,
+        detector_efficiency=scenario.detector.detector_efficiency,
+        gamma_intensity=line_intensity("Cs-137", metrics["quantified_line_energy_kev"]),
+    )
+    assert metrics["mda_bq"] == pytest.approx(expected, rel=1e-12)
+
+
+def test_canonical_mda_tracks_peak_width() -> None:
+    """A broader detector response covers more background, raising the MDA."""
+    scenario = load_scenario()
+    broader = replace(
+        scenario,
+        detector=replace(
+            scenario.detector,
+            resolution_at_1332_keV=scenario.detector.resolution_at_1332_keV * 1.3,
+        ),
+    )
+    assert canonical_metrics(broader)["mda_bq"] > canonical_metrics(scenario)["mda_bq"]
 
 
 # --- C3 (round-2, 2026-08-06): threat band edges are scenario, not literals ---

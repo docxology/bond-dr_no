@@ -58,7 +58,7 @@ mission:
     resolution_at_1332_keV: 2.0
     energy_min_keV: 20.0
     energy_max_keV: 3000.0
-    bins: 1200
+    bins: 4500
   # The shielded source mixture placed in front of the detector (Bq).
   source_activities_bq:
     Cs-137: 2000000.0
