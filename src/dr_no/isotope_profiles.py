@@ -54,6 +54,11 @@ _GAMMA_LINES: dict[str, tuple[tuple[float, float], ...]] = {
     "Eu-152": ((121.78, 0.2837), (344.28, 0.2659), (778.90, 0.1297), (1408.01, 0.2085)),
 }
 
+# Half-lives are stored in years. Where a datum is published in another unit,
+# convert it here with the explicit factor so a minutes-to-years transcription
+# cannot slip through unchecked.
+_SECONDS_PER_YEAR = 365.25 * 24.0 * 60.0 * 60.0
+
 # Representative half-lives in years (literature values).
 _HALF_LIFE_Y: dict[str, float] = {
     "Cs-137": 30.08,
@@ -63,10 +68,13 @@ _HALF_LIFE_Y: dict[str, float] = {
     "Am-241": 432.2,
     "Ba-133": 10.51,
     "K-40": 1.248e9,
-    "Tl-208": 1.9e-9,  # 3.053 min decay chain progeny
+    "Tl-208": 3.053 * 60.0 / _SECONDS_PER_YEAR,  # 3.053 min (ENSDF)
     "U-235": 7.038e8,
     "Eu-152": 13.54,
 }
+
+#: A Gaussian photopeak must be sampled by at least this many bins per FWHM.
+_MIN_BINS_PER_FWHM = 2.0
 
 
 @dataclass(frozen=True)
@@ -165,6 +173,31 @@ def _gaussian(energy: float, centre: float, sigma: float) -> float:
     )
 
 
+def _bin_edges(energies: np.ndarray) -> np.ndarray:
+    """Infer ``len(energies) + 1`` bin edges from ordered bin centres."""
+    steps = np.diff(energies)
+    if steps.size == 0:
+        raise ValueError("energies must contain at least two bin centres")
+    if np.any(steps <= 0):
+        raise ValueError("energies must be strictly ascending bin centres")
+    edges = np.empty(energies.size + 1, dtype=float)
+    edges[1:-1] = 0.5 * (energies[:-1] + energies[1:])
+    edges[0] = energies[0] - 0.5 * steps[0]
+    edges[-1] = energies[-1] + 0.5 * steps[-1]
+    return edges
+
+
+def _gaussian_bin_fractions(edges: np.ndarray, centre: float, sigma: float) -> np.ndarray:
+    """Fraction of a unit-area Gaussian falling inside each ``[low, high]`` bin."""
+    scale = sigma * math.sqrt(2.0)
+    cumulative = np.fromiter(
+        (math.erf((edge - centre) / scale) for edge in edges),
+        dtype=float,
+        count=edges.size,
+    )
+    return 0.5 * np.diff(cumulative)
+
+
 def synthesize_spectrum(
     activities: dict[str, float],
     *,
@@ -177,8 +210,13 @@ def synthesize_spectrum(
     """Synthesize a binned gamma spectrum from isotope activities.
 
     Each emission line contributes a Gaussian photopeak whose integrated count
-    is ``N = Activity * t * efficiency * intensity``, placed on the energy grid;
-    a constant background continuum is added. Deterministic: no RNG.
+    is ``N = Activity * t * efficiency * intensity``. The Gaussian is integrated
+    over each ``[low, high]`` energy bin, so the discrete signal sums to ``N``
+    regardless of bin width instead of scaling with the sampling grid. A
+    constant background continuum is added. Deterministic: no RNG.
+
+    The grid must sample each active line with at least two bins per FWHM; an
+    undersampled grid raises rather than returning a resolution-dependent area.
 
     Args:
         activities: isotope name -> activity (Bq).
@@ -201,6 +239,8 @@ def synthesize_spectrum(
     if background_level < 0:
         raise ValueError("background level must be non-negative")
 
+    edges = _bin_edges(energy_arr)
+    max_bin_width = float(np.max(np.diff(energy_arr)))
     library = isotope_library()
     counts = np.full_like(energy_arr, background_level, dtype=float)
     for name, activity in activities.items():
@@ -213,10 +253,16 @@ def synthesize_spectrum(
             raise KeyError(f"unknown isotope {name!r}; not in library")
         for line_energy, intensity in profile.gamma_lines:
             peak_area = activity * acquisition_time_s * detector_efficiency * intensity
-            sigma = _fwhm_at(line_energy, resolution_at_1332) / 2.3548  # FWHM -> sigma
-            counts = counts + peak_area * np.array(
-                [_gaussian(e, line_energy, sigma) for e in energy_arr]
-            )
+            fwhm = _fwhm_at(line_energy, resolution_at_1332)
+            if max_bin_width > fwhm / _MIN_BINS_PER_FWHM:
+                raise ValueError(
+                    f"energy grid is undersampled for {name} line {line_energy} keV: "
+                    f"max bin width {max_bin_width:.6g} keV exceeds FWHM/"
+                    f"{_MIN_BINS_PER_FWHM:g} ({fwhm / _MIN_BINS_PER_FWHM:.6g} keV); "
+                    "use a finer energy grid"
+                )
+            sigma = fwhm / 2.3548  # FWHM -> sigma
+            counts = counts + peak_area * _gaussian_bin_fractions(edges, line_energy, sigma)
     return energy_arr, counts
 
 

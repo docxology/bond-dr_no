@@ -75,7 +75,7 @@ def test_discrete_energies() -> None:
 
 
 def test_synthesize_spectrum_single_isotope() -> None:
-    energies = np.linspace(20.0, 3000.0, 1500)
+    energies = np.linspace(20.0, 3000.0, 5000)
     _, counts = synthesize_spectrum({"Cs-137": 2.0e6}, energies=energies)
     idx = int(np.argmax(counts))
     # Cs-137's only line is at 661.66 keV.
@@ -83,7 +83,7 @@ def test_synthesize_spectrum_single_isotope() -> None:
 
 
 def test_synthesize_spectrum_multi() -> None:
-    energies = np.linspace(20.0, 3000.0, 3000)
+    energies = np.linspace(20.0, 3000.0, 5000)
     _, counts = synthesize_spectrum({"Cs-137": 2.0e6, "Co-60": 8.0e5}, energies=energies)
     top = np.argsort(counts)[-3:]
     peaks_e = sorted(float(energies[i]) for i in top)
@@ -113,7 +113,7 @@ def test_synthesize_spectrum_validation() -> None:
 
 
 def test_detect_peaks_finds_real_lines() -> None:
-    energies = np.linspace(20.0, 3000.0, 3000)
+    energies = np.linspace(20.0, 3000.0, 5000)
     _, counts = synthesize_spectrum({"Cs-137": 2.0e6, "Co-60": 8.0e5}, energies=energies)
     peaks = detect_peaks(energies, counts)
     peak_energies = sorted(p.energy_keV for p in peaks)
@@ -142,7 +142,7 @@ def test_match_energy_window() -> None:
 
 
 def test_identify_isotopes_pure_cs() -> None:
-    energies = np.linspace(20.0, 3000.0, 2000)
+    energies = np.linspace(20.0, 3000.0, 5000)
     _, counts = synthesize_spectrum({"Cs-137": 2.0e6}, energies=energies)
     peaks = detect_peaks(energies, counts)
     ident = identify_isotopes(peaks)
@@ -150,7 +150,7 @@ def test_identify_isotopes_pure_cs() -> None:
 
 
 def test_identify_isotopes_mixture() -> None:
-    energies = np.linspace(20.0, 3000.0, 3000)
+    energies = np.linspace(20.0, 3000.0, 5000)
     _, counts = synthesize_spectrum({"Cs-137": 2.0e6, "Co-60": 8.0e5}, energies=energies)
     peaks = detect_peaks(energies, counts)
     ident = identify_isotopes(peaks)
@@ -260,7 +260,7 @@ def test_synthesize_spectrum_skips_zero_activity_isotope() -> None:
     """An isotope declared at 0 Bq contributes nothing but does not abort."""
     from dr_no.isotope_profiles import isotope_library
 
-    energies = np.linspace(20.0, 3000.0, 2000)
+    energies = np.linspace(20.0, 3000.0, 5000)
     _, all_zeroed = synthesize_spectrum({"Cs-137": 0.0, "Co-60": 2.0e6}, energies=energies)
     _, co_only = synthesize_spectrum({"Co-60": 2.0e6}, energies=energies)
     assert "Cs-137" in isotope_library()
@@ -298,3 +298,74 @@ def test_detect_peaks_reports_merge_when_stronger_arrives_second() -> None:
     assert len(peaks) == 1
     assert abs(peaks[0].energy_keV - 152.0) < 0.5
     assert any(abs(e - 150.0) < 0.1 for e in peaks[0].merged_energies)
+
+
+# --- DEFECT: photopeak area scaled with the bin sampling grid -----------------
+
+
+def test_synthesize_spectrum_conserves_peak_area() -> None:
+    """The discrete line integral must equal activity * time * efficiency * intensity.
+
+    Before the fix, ``synthesize_spectrum`` placed the normalized Gaussian
+    density into each bin without integrating over the bin, so the recovered
+    area depended on the arbitrary bin width.
+    """
+    activity = 2.0e6
+    energies = np.linspace(20.0, 3000.0, 5000)
+    _, counts = synthesize_spectrum({"Cs-137": activity}, energies=energies, background_level=0.0)
+    expected = activity * 60.0 * 0.01 * 0.8510
+    assert float(np.sum(counts)) == pytest.approx(expected, rel=1e-6)
+
+
+def test_synthesize_spectrum_area_is_bin_count_invariant() -> None:
+    """Changing the bin count must not change the physical peak area."""
+    areas = []
+    for bins in (4500, 6000, 9000):
+        energies = np.linspace(20.0, 3000.0, bins)
+        _, counts = synthesize_spectrum({"Cs-137": 2.0e6}, energies=energies, background_level=50.0)
+        areas.append(float(np.sum(counts - 50.0)))
+    assert areas == pytest.approx([areas[0]] * len(areas), rel=1e-6)
+
+
+def test_synthesize_spectrum_conserves_narrow_and_broad_peaks() -> None:
+    """A narrow low-energy line and a broad high-energy emitter both integrate to area."""
+    narrow_energies = np.linspace(20.0, 3000.0, 15000)  # Am-241 at 59.54 keV
+    _, narrow = synthesize_spectrum(
+        {"Am-241": 2.0e6}, energies=narrow_energies, background_level=0.0
+    )
+    narrow_expected = 2.0e6 * 60.0 * 0.01 * 0.3590
+    assert float(np.sum(narrow)) == pytest.approx(narrow_expected, rel=1e-5)
+
+    broad_energies = np.linspace(20.0, 3000.0, 5000)  # Tl-208 at 583 and 2614 keV
+    _, broad = synthesize_spectrum({"Tl-208": 2.0e6}, energies=broad_energies, background_level=0.0)
+    broad_expected = 2.0e6 * 60.0 * 0.01 * (0.8450 + 0.9980)
+    assert float(np.sum(broad)) == pytest.approx(broad_expected, rel=1e-5)
+
+
+def test_synthesize_spectrum_rejects_undersampled_grid() -> None:
+    """A grid coarser than two bins per FWHM must raise rather than distort area."""
+    coarse = np.linspace(20.0, 3000.0, 1200)  # 2.485 keV bins vs 1.409 keV Cs FWHM
+    with pytest.raises(ValueError, match="undersampled"):
+        synthesize_spectrum({"Cs-137": 2.0e6}, energies=coarse)
+
+
+def test_synthesize_spectrum_rejects_multiple_bin_centres_or_reversal() -> None:
+    with pytest.raises(ValueError, match="at least two bin centres"):
+        synthesize_spectrum({"Cs-137": 1.0}, energies=np.array([661.0]))
+    with pytest.raises(ValueError, match="strictly ascending"):
+        synthesize_spectrum({"Cs-137": 1.0}, energies=np.array([661.0, 660.0, 662.0]))
+
+
+# --- DEFECT: Tl-208 half-life was 1.9e-9 years (~0.06 s) -----------------------
+
+
+def test_tl208_half_life_matches_evaluated_minutes() -> None:
+    """Tl-208's half-life is 3.053 minutes, not 1.9e-9 years.
+
+    The old value was wrong by roughly three orders of magnitude and
+    contradicted the inline comment. 3.053 min = 183.18 s; the library stores
+    years, so the conversion is pinned explicitly here.
+    """
+    seconds_per_year = 365.25 * 24.0 * 60.0 * 60.0
+    expected_years = 3.053 * 60.0 / seconds_per_year
+    assert isotope_library()["Tl-208"].half_life_y == pytest.approx(expected_years, rel=1e-9)

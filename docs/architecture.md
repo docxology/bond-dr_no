@@ -66,8 +66,9 @@ provenance hash input, so a scenario edit changes the recorded hash.
 
 **`isotope_profiles.py`** — the forensics core. A 10-isotope library of real
 gamma emission lines (`IsotopeProfile`: name, half-life, `(energy, intensity)`
-lines); `synthesize_spectrum()` builds a binned spectrum by placing a Gaussian
-photopeak of integrated area `A·t·ε·I` per line, with FWHM growing as √E
+lines); `synthesize_spectrum()` builds a binned spectrum by integrating a
+unit-area Gaussian over each energy bin, so each photopeak conserves the
+analytical area `A·t·ε·I` independent of bin width, with FWHM growing as √E
 anchored at the Co-60 1332.5 keV line, on a flat continuum; `detect_peaks()`
 finds local maxima above an SNR floor and collapses near-duplicates;
 `identify_isotopes()` scores each library isotope by summed matched intensity

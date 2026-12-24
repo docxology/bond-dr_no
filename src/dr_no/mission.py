@@ -39,7 +39,7 @@ from dr_no.dose_assessment import GAMMA_CONSTANT_MSV_M2_H_GBQ, INHALATION_DCF_SV
 from dr_no.island_assessment import THREAT_LEVELS
 from dr_no.isotope_profiles import isotope_library, library_names
 from dr_no.plume_model import STABILITY_CLASSES
-from dr_no.scenario import load_scenario
+from dr_no.scenario import MissionScenario, load_scenario
 from dr_no.shielding import MATERIALS
 
 __all__ = ["MissionProvider"]
@@ -66,16 +66,67 @@ def _detector_payload() -> dict[str, float]:
     return cast("dict[str, float]", canonical_scenario()["detector"])
 
 
-def _spectrum_payload() -> dict[str, float]:
-    return cast("dict[str, float]", canonical_scenario()["spectrum"])
+def _plan_for(scenario: MissionScenario) -> MissionPlan:
+    """Build the deterministic assessment pipeline from a declared scenario."""
+    return MissionPlan(
+        steps=(
+            Step(
+                name="spectrum",
+                action="synthesize_spectrum",
+                params=scenario.detector.as_payload(),
+            ),
+            Step(
+                name="identify",
+                action="identify_isotopes",
+                params=dict(scenario.source_activities_bq),
+            ),
+            Step(
+                name="quantify",
+                action="calibrate_and_mda",
+                params={"line": scenario.quantified_line},
+            ),
+            Step(
+                name="decay",
+                action="project_activity",
+                params={"chain": scenario.decay_projection.chain},
+            ),
+            Step(
+                name="shield",
+                action="assess_shielding",
+                params={"material": scenario.shielding_probe.material},
+            ),
+            Step(
+                name="plume",
+                action="model_dispersion",
+                params=scenario.plume.as_payload(),
+            ),
+            Step(
+                name="assess",
+                action="assess_island",
+                params={"facilities": len(scenario.facilities)},
+            ),
+        )
+    )
 
 
-def _plume_payload() -> dict[str, float | str]:
-    return cast("dict[str, float | str]", canonical_scenario()["plume"])
-
-
-def _facilities() -> list[dict[str, object]]:
-    return cast("list[dict[str, object]]", canonical_scenario()["facilities"])
+def _validate_plan_against_scenario(plan: MissionPlan, scenario: MissionScenario) -> None:
+    """Raise if a plan step names a line, chain, or shield the scenario does not declare."""
+    expected = {
+        "quantify": ("line", scenario.quantified_line),
+        "decay": ("chain", scenario.decay_projection.chain),
+        "shield": ("material", scenario.shielding_probe.material),
+    }
+    steps = {step.name: step for step in plan.steps}
+    for name, (key, expected_value) in expected.items():
+        step = steps.get(name)
+        if step is None:
+            raise ValueError(f"mission plan is missing the {name!r} step")
+        actual = step.params.get(key)
+        if actual != expected_value:
+            raise ValueError(
+                f"mission plan {name!r} {key}={actual!r} does not match the "
+                f"declared scenario value {expected_value!r}"
+            )
 
 
 class MissionProvider:
@@ -128,7 +179,7 @@ class MissionProvider:
                 Finding(
                     label="detector",
                     detail="HPGe synthesis resolved at "
-                    f"{float(detector['resolution_at_1332'])} keV",
+                    f"{float(detector['resolution_at_1332_keV'])} keV",
                 ),
                 Finding(label="stability-classes", detail=", ".join(STABILITY_CLASSES)),
                 Finding(label="threat-bands", detail=", ".join(THREAT_LEVELS)),
@@ -138,23 +189,13 @@ class MissionProvider:
 
     def plan(self, brief: MissionBrief) -> MissionPlan:
         """Plan the full deterministic assessment pipeline."""
-        return MissionPlan(
-            steps=(
-                Step(name="spectrum", action="synthesize_spectrum", params=_detector_payload()),
-                Step(name="identify", action="identify_isotopes", params=_spectrum_payload()),
-                Step(name="quantify", action="calibrate_and_mda", params={"line": "Cs-137"}),
-                Step(name="decay", action="project_activity", params={"chain": "I-131/Xe-131m"}),
-                Step(name="shield", action="assess_shielding", params={"material": "lead"}),
-                Step(name="plume", action="model_dispersion", params=_plume_payload()),
-                Step(
-                    name="assess", action="assess_island", params={"facilities": len(_facilities())}
-                ),
-            )
-        )
+        return _plan_for(load_scenario())
 
     def execute(self, plan: MissionPlan) -> MissionOutcome:
         """Run the full CRAB KEY pipeline deterministically and capture its results."""
-        metrics: dict[str, Any] = canonical_metrics()
+        scenario = load_scenario()
+        _validate_plan_against_scenario(plan, scenario)
+        metrics: dict[str, Any] = canonical_metrics(scenario)
         metrics["steps_planned"] = len(plan.steps)
         metrics["facilities_assessed"] = int(metrics["num_facilities"])
         return MissionOutcome(
@@ -162,8 +203,8 @@ class MissionProvider:
             results=metrics,
             provenance=Provenance(
                 package_version=_PACKAGE_VERSION,
-                seed=_seed(),
-                input_hash=_input_hash(),
+                seed=scenario.seed,
+                input_hash=scenario_fingerprint(scenario),
                 wall_time_s=0.0,
             ),
         )

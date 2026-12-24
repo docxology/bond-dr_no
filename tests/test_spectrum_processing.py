@@ -110,6 +110,38 @@ def test_mda_increases_with_background() -> None:
     assert m2 > m1
 
 
+def test_mda_tracks_peak_region_width_and_background() -> None:
+    """Widening the peak region increases B, and therefore the Currie MDA."""
+    energies = np.arange(20.0)
+    counts = np.full(20, 10.0)
+    counts[10] = 100.0
+    narrow = net_peak_area(energies, counts, peak_index=10, half_width=2)
+    wide = net_peak_area(energies, counts, peak_index=10, half_width=4)
+    assert wide.background_counts > narrow.background_counts
+    mda_narrow = minimum_detectable_activity(
+        narrow.background_counts,
+        acquisition_time_s=60.0,
+        detector_efficiency=0.01,
+        gamma_intensity=0.5,
+    )
+    mda_wide = minimum_detectable_activity(
+        wide.background_counts,
+        acquisition_time_s=60.0,
+        detector_efficiency=0.01,
+        gamma_intensity=0.5,
+    )
+    assert mda_wide > mda_narrow
+
+    brighter = net_peak_area(energies, counts + 10.0, peak_index=10, half_width=2)
+    mda_brighter = minimum_detectable_activity(
+        brighter.background_counts,
+        acquisition_time_s=60.0,
+        detector_efficiency=0.01,
+        gamma_intensity=0.5,
+    )
+    assert mda_brighter > mda_narrow
+
+
 def test_mda_validation() -> None:
     with pytest.raises(ValueError):
         minimum_detectable_activity(

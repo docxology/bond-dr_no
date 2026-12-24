@@ -10,11 +10,14 @@ Real YAML files on disk throughout — no mocks, no fake file objects.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import fields, replace
 from pathlib import Path
 
 import pytest
 import yaml
 
+from dr_no.canonical import scenario_fingerprint
 from dr_no.scenario import (
     DEFAULT_CONFIG_PATH,
     DetectorSpec,
@@ -361,3 +364,133 @@ def test_zero_activity_is_accepted_at_load() -> None:
     """0 Bq is a legitimate absent-activity placeholder (exercises the skip)."""
     scenario = load_scenario()
     assert scenario is not None
+
+
+# --- provenance fingerprint covers the whole declared scenario ----------------
+
+
+def test_payload_covers_every_scenario_field() -> None:
+    """A new MissionScenario field must be given a payload key, not silently dropped."""
+    scenario = load_scenario()
+    payload_keys = {
+        "codename": "codename",
+        "seed": "seed",
+        "detector": "detector",
+        "plume": "plume",
+        "source_activities_bq": "spectrum",
+        "calibration_lines_keV": "calibration_lines_keV",
+        "facilities": "facilities",
+        "decay_projection": "decay_projection",
+        "shielding_probe": "shielding_probe",
+        "external_dose_probe": "external_dose_probe",
+        "action_concentration_bq_m3": "action_concentration_bq_m3",
+        "threat": "threat",
+        "quantified_line": "quantified_line",
+    }
+    field_names = {field.name for field in fields(MissionScenario)}
+    assert field_names == set(payload_keys)
+    assert set(payload_keys.values()) <= set(scenario.as_payload())
+
+
+def test_nested_specs_serialize_every_field() -> None:
+    """Every nested scenario dataclass must round-trip all of its fields."""
+    scenario = load_scenario()
+    specs = [
+        scenario.detector,
+        scenario.plume,
+        scenario.decay_projection,
+        scenario.shielding_probe,
+        scenario.external_dose_probe,
+        scenario.threat,
+        *scenario.facilities,
+    ]
+    for spec in specs:
+        assert {field.name for field in fields(spec)} <= set(spec.as_payload()), (
+            f"{type(spec).__name__}.as_payload() omits a declared field"
+        )
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        pytest.param(lambda s: replace(s, codename=s.codename + " II"), id="codename"),
+        pytest.param(lambda s: replace(s, seed=s.seed + 1), id="seed"),
+        pytest.param(
+            lambda s: replace(s, detector=replace(s.detector, resolution_at_1332_keV=3.0)),
+            id="detector",
+        ),
+        pytest.param(
+            lambda s: replace(s, plume=replace(s.plume, wind_speed_m_s=4.0)),
+            id="plume",
+        ),
+        pytest.param(
+            lambda s: replace(s, source_activities_bq={**s.source_activities_bq, "Cs-137": 1.5e6}),
+            id="source_activities_bq",
+        ),
+        pytest.param(
+            lambda s: replace(s, calibration_lines_keV=s.calibration_lines_keV + (1460.82,)),
+            id="calibration_lines_keV",
+        ),
+        pytest.param(
+            lambda s: replace(
+                s,
+                facilities=(
+                    replace(s.facilities[0], x_m=s.facilities[0].x_m + 1.0),
+                    *s.facilities[1:],
+                ),
+            ),
+            id="facilities",
+        ),
+        pytest.param(
+            lambda s: replace(
+                s,
+                decay_projection=replace(
+                    s.decay_projection, elapsed_days=s.decay_projection.elapsed_days + 1.0
+                ),
+            ),
+            id="decay_projection",
+        ),
+        pytest.param(
+            lambda s: replace(
+                s,
+                shielding_probe=replace(
+                    s.shielding_probe, thickness_cm=s.shielding_probe.thickness_cm + 1.0
+                ),
+            ),
+            id="shielding_probe",
+        ),
+        pytest.param(
+            lambda s: replace(
+                s,
+                external_dose_probe=replace(
+                    s.external_dose_probe, distance_m=s.external_dose_probe.distance_m / 2.0
+                ),
+            ),
+            id="external_dose_probe",
+        ),
+        pytest.param(
+            lambda s: replace(s, action_concentration_bq_m3=500.0),
+            id="action_concentration_bq_m3",
+        ),
+        pytest.param(
+            lambda s: replace(
+                s,
+                threat=replace(
+                    s.threat, shelter_dose_rate_sv_s=s.threat.shelter_dose_rate_sv_s * 2.0
+                ),
+            ),
+            id="threat",
+        ),
+        pytest.param(
+            lambda s: replace(s, quantified_line="Co-60"),
+            id="quantified_line",
+        ),
+    ],
+)
+def test_fingerprint_changes_for_every_scenario_field(
+    mutate: Callable[[MissionScenario], MissionScenario],
+) -> None:
+    """The provenance fingerprint must move for every declared scenario input."""
+    baseline = scenario_fingerprint()
+    mutated = mutate(load_scenario())
+    assert scenario_fingerprint(mutated) != baseline
