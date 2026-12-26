@@ -14,6 +14,15 @@ isotope forensics, plume dispersion, and Crab Key island threat assessment.
 | [`testing_philosophy.md`](testing_philosophy.md) | The no-mock / real-data / determinism doctrine as it applies here, plus what makes a test able to fail. |
 | [`AGENTS.md`](AGENTS.md) | One-screen pointer for an agent landing in `docs/`. |
 | [`_generated/COUNTS.md`](_generated/COUNTS.md) | Live test count and measured coverage. Regenerated from a real run — never hand-edited. |
+| [`documentation-index.md`](documentation-index.md) | Complete documentation index. |
+| [`verification.md`](verification.md) | Exact verification commands and expected outcomes. |
+| [`repository-standard.md`](repository-standard.md) | Public-repository standard this repository follows. |
+| [`guides/getting-started.md`](guides/getting-started.md) | Setup and local checks. |
+| [`guides/testing.md`](guides/testing.md) | Tests, coverage floor, and CI. |
+| [`guides/manuscript-rendering.md`](guides/manuscript-rendering.md) | Token hydration and standard manuscript render contract. |
+| [`guides/versioning-and-releases.md`](guides/versioning-and-releases.md) | Versioning and release checklist. |
+| [`api/README.md`](api/README.md) | API reference organization and index. |
+| [`releases/v0.3.0.md`](releases/v0.3.0.md) | Release notes for v0.3.0. |
 
 ## The package in one paragraph
 
