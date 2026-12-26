@@ -194,6 +194,11 @@ on a missing or mistyped key rather than substituting a default, and
   `docs/manuscript/config.yaml` are gated to agree.
 - **No template-scaffold lineage** in code or docs.
 
+## License
+
+MIT License — see [LICENSE](LICENSE). Citation metadata is in
+[CITATION.cff](CITATION.cff) and [docs/package-maintenance.md](docs/package-maintenance.md).
+
 ## Documentation
 
 

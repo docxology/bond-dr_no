@@ -43,6 +43,30 @@ Figures are regenerated separately with
 
 Never hand-author a number in a numbered section. See `AGENTS.md`.
 
+## Repository-standard manuscript contract
+
+The numbered sections above remain the maintained token-driven mission report.
+They intentionally contain `{{TOKEN}}` placeholders resolved from the scenario
+by `scripts/z_generate_manuscript_variables.py` into the git-ignored
+`output/manuscript/` directory; keep that token source and hydration workflow
+intact.
+
+Because the repository-standard render contract requires the files listed in
+`config.yaml` → `files` to be placeholder-free, that list names three
+placeholder-free standard sections kept alongside the numbered report:
+`standard_overview.md`, `standard_verification.md`, and `standard_references.md`.
+They summarize the repository, verification commands, and bibliography facts
+without adding token placeholders. Run the standard render with:
+
+```bash
+uv run python scripts/render_manuscript.py --root . --formats md,html --output-dir output/manuscript
+uv run python scripts/render_manuscript.py --root . --formats md,html --output-dir output/manuscript --check
+```
+
+The deterministic manifest is `output/manuscript/render_manifest.json`. The
+same split is declared in `compliance_profile.yaml` (`manuscript.files`,
+`original_token_hydrated_sections`, `token_hydrator`).
+
 ## Sections
 
 | File | Section |

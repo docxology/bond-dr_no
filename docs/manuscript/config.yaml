@@ -32,6 +32,20 @@ keywords:
   - "island threat assessment"
   - "contamination containment"
 
+publication:
+  journal: "PROJECT BOND — Film Package Series"
+  year: "2026"
+  medium: "software repository (github.com/docxology/bond-dr_no)"
+
+# Repository-standard manuscript files: placeholder-free overview,
+# verification, and references sections. The original numbered token-driven
+# mission report remains under docs/manuscript/ and is hydrated by
+# scripts/z_generate_manuscript_variables.py into output/manuscript/.
+files:
+  - "standard_overview.md"
+  - "standard_verification.md"
+  - "standard_references.md"
+
 metadata:
   license: "MIT"
   language: "en"
