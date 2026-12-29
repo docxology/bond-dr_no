@@ -95,12 +95,12 @@ iron, concrete, and water over 0.05–3.0 MeV (bracketing every gamma line in th
 `transmission_factor()`, `half_value_layer()`, `tenth_value_layer()`, and
 `required_shield_thickness()`.
 
-**`dose_assessment.py`** — dose accounting. Per-isotope inhalation dose
-coefficients (Sv/Bq) and specific gamma-ray constants (mSv·m²·h⁻¹·GBq⁻¹);
-`external_dose_rate()` (inverse-square point source),
-`shielded_external_dose_rate()`, `dose_rate_from_concentration()`
-(breathing-rate-weighted inhalation), `combined_dose_rate()`, and
-`integrated_dose()`.
+**`dose_assessment.py`** — dose accounting. `external_dose_rate()` and
+`shielded_external_dose_rate()` convert the gamma constant's mSv/h result
+to Sv/s by default. `dose_rate_from_concentration()` also returns Sv/s.
+`combined_dose_rate()` adds rates in Sv/s, and `integrated_dose()` multiplies
+by seconds to give Sv. The canonical probe requests `unit="mSv/h"` for its
+reporting field and manuscript token.
 
 **`plume_model.py`** — atmospheric transport. The steady-state Gaussian plume
 with ground reflection, over Pasquill–Gifford classes A–F in the power-law

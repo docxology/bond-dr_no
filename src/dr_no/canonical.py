@@ -170,7 +170,7 @@ def canonical_metrics(scenario: MissionScenario | None = None) -> dict[str, Any]
       elapsed time on the declared decay chain;
     * shielding: half-value layer, tenth-value layer, and the transmission of
       the declared barrier;
-    * dose: unshielded external dose rate at the declared probe distance;
+    * dose: unshielded external dose rate in mSv/h at the declared probe distance,
     * island: plume peak concentration on the crosswind transect at the nearest
       facility's downwind distance, threat level, downwind extent, and the
       per-facility containment actions.
@@ -219,10 +219,11 @@ def canonical_metrics(scenario: MissionScenario | None = None) -> dict[str, Any]
 
     # External dose at the probe distance from the declared isotope's inventory.
     probe = spec.external_dose_probe
-    dose_at_probe = external_dose_rate(
+    dose_at_probe_msv_h = external_dose_rate(
         spec.source_activities_bq[probe.isotope],
         specific_gamma_constant(probe.isotope),
         probe.distance_m,
+        unit="mSv/h",
     )
 
     # Plume and island assessment.
@@ -275,7 +276,7 @@ def canonical_metrics(scenario: MissionScenario | None = None) -> dict[str, Any]
         "hvl_cm": hvl,
         "tvl_cm": tvl,
         "transmission_shield": transmission,
-        "external_dose_probe_msv_h": dose_at_probe,
+        "external_dose_probe_msv_h": dose_at_probe_msv_h,
         "nearest_facility_peak_concentration_bq_m3": max_plume.max_concentration,
         "island_threat": assessment.overall_level,
         "downwind_extent_m": assessment.downwind_contamination_m,

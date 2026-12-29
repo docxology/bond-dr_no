@@ -24,6 +24,7 @@ from dr_no.canonical import (
     detector_energy_grid,
     line_intensity,
 )
+from dr_no.dose_assessment import specific_gamma_constant
 from dr_no.island_assessment import THREAT_RANK
 from dr_no.isotope_profiles import DetectedPeak, isotope_library
 from dr_no.scenario import load_scenario
@@ -82,6 +83,14 @@ def test_metrics_physical_sanity() -> None:
     assert m["num_facilities"] == 2
     assert m["num_isotopes"] == 10
     assert set(m["containment_actions"]) == {"north_dock", "guano_cave"}
+
+
+def test_external_probe_keeps_reporting_millisieverts_per_hour() -> None:
+    scenario = load_scenario()
+    probe = scenario.external_dose_probe
+    activity_gbq = scenario.source_activities_bq[probe.isotope] / 1.0e9
+    expected = specific_gamma_constant(probe.isotope) * activity_gbq / probe.distance_m**2
+    assert canonical_metrics(scenario)["external_dose_probe_msv_h"] == pytest.approx(expected)
 
 
 def test_scenario_json_safe() -> None:
