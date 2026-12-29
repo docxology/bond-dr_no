@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 
 ## [Unreleased]
 
+### Changed
+
+- `external_dose_rate` and `shielded_external_dose_rate` now default to Sv/s
+  so their outputs can be combined and integrated directly. To retain the
+  earlier reporting unit, pass `unit="mSv/h"`. The canonical probe retains mSv/h.
+
+### Fixed
+
+- The verification guide now cites the local API documentation check and
+  identifies the separate fleet compliance check.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

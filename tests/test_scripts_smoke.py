@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -19,6 +20,17 @@ def _run_script(script: str, *args: str) -> subprocess.CompletedProcess[str]:
         timeout=180,
         check=False,
     )
+
+
+def test_verification_guide_paths() -> None:
+    """A verification step must refer to a file available in this checkout."""
+    guide = (ROOT / "docs/verification.md").read_text(encoding="utf-8")
+    paths = set(re.findall(r"[\w/-]+\.py\b", guide))
+    assert "scripts/check_versioning.py" in paths
+    assert not {path for path in paths if not (ROOT / path).is_file()}
+    for name in ("docs/api/index.md", "docs/api/README.md"):
+        assert f"test -s {name}" in guide
+        assert (ROOT / name).read_bytes()
 
 
 def test_run_mission_full_exits_zero() -> None:

@@ -12,6 +12,7 @@ uv run ruff format --check src/ scripts/ tests/
 uv run mypy src/ scripts/
 uv run python scripts/vendor.py --check
 uv run python scripts/check_versioning.py
+test -s docs/api/index.md && test -s docs/api/README.md
 uv run python scripts/run_mission.py render
 uv run python scripts/z_generate_manuscript_variables.py
 uv run python scripts/render_manuscript.py --root . --formats md,html --output-dir output/manuscript
@@ -27,7 +28,11 @@ uv run python scripts/render_manuscript.py --root . --formats md,html --output-d
 | Mission artifacts | `uv run python scripts/run_mission.py render`, `scripts/z_generate_manuscript_variables.py` | Three figures under `output/figures/`; token map and hydrated numbered sections under `output/` |
 | Original token manuscript | `scripts/z_generate_manuscript_variables.py` and `tests/test_manuscript_variables.py` | Every `{{TOKEN}}` in numbered sections resolves; no leftover placeholders; links resolve |
 | Standard manuscript contract | `scripts/render_manuscript.py` render and `--check` | The three `files` entries in `docs/manuscript/config.yaml` exist, are non-empty, contain no placeholders, and match the SHA-256 `output/manuscript/render_manifest.json` |
-| Documentation and standard | `docs/` links and `check_compliance.py` | Required standard checks pass |
+| API documentation | `test -s docs/api/index.md && test -s docs/api/README.md` from [the compliance profile](../compliance_profile.yaml) | Both files exist and are non-empty |
+| Verification guide | `tests/test_scripts_smoke.py::test_verification_guide_paths` in the test suite | Python files named in this guide exist in the checkout |
+
+The fleet-wide compliance check described in the [repository standard](repository-standard.md)
+requires separate tooling. The local commands above cover the listed checks only.
 
 ## Notes on the two manuscript surfaces
 

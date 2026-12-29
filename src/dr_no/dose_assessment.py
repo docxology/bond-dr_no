@@ -12,10 +12,13 @@ the island assessment:
 * **Combined and integrated dose** — additive external + inhalation rates and
   the time integral of a constant dose rate.
 
-All pure arithmetic: deterministic, no randomness, no I/O.
+Rates compose in Sv/s. External rates in mSv/h are available for reporting
+with ``unit="mSv/h"``. Integration takes seconds and returns Sv.
 """
 
 from __future__ import annotations
+
+from typing import Literal
 
 __all__ = [
     "BREATHING_RATE_M3_S",
@@ -111,11 +114,14 @@ def external_dose_rate(
     activity_bq: float,
     gamma_constant: float,
     distance_m: float,
+    *,
+    unit: Literal["Sv/s", "mSv/h"] = "Sv/s",
 ) -> float:
-    """Unshielded point-source photon dose rate (mSv/h).
+    """Unshielded external dose rate in Sv/s by default.
 
-    ``D = Gamma * A / d²`` with activity in GBq, distance in m, and Gamma in
-    mSv·m²·h⁻¹·GBq⁻¹.
+    The gamma constant in mSv·m²·h⁻¹·GBq⁻¹ yields mSv/h after converting
+    activity to GBq and dividing by distance squared. Request ``unit="mSv/h"``
+    only for reporting. Use the default for combining or integrating rates.
     """
     if activity_bq < 0:
         raise ValueError("activity must be non-negative")
@@ -124,7 +130,12 @@ def external_dose_rate(
     if distance_m <= 0:
         raise ValueError("distance must be positive")
     activity_gbq = activity_bq / 1.0e9
-    return float(gamma_constant * activity_gbq / (distance_m * distance_m))
+    rate_msv_h = float(gamma_constant * activity_gbq / (distance_m * distance_m))
+    if unit == "mSv/h":
+        return rate_msv_h
+    if unit == "Sv/s":
+        return rate_msv_h / (1000.0 * 3600.0)
+    raise ValueError("unit must be 'Sv/s' or 'mSv/h'")
 
 
 def shielded_external_dose_rate(
@@ -132,19 +143,22 @@ def shielded_external_dose_rate(
     gamma_constant: float,
     distance_m: float,
     transmission_factor: float,
+    *,
+    unit: Literal["Sv/s", "mSv/h"] = "Sv/s",
 ) -> float:
-    """External dose rate (mSv/h) attenuated by a shielding transmission factor.
+    """Attenuated external rate in Sv/s, or mSv/h for explicit reporting.
 
     ``transmission_factor`` is the fraction of photons that survive the
     barrier (see :mod:`dr_no.shielding`).
     """
     if not 0.0 <= transmission_factor <= 1.0:
         raise ValueError("transmission factor must be in [0, 1]")
-    return external_dose_rate(activity_bq, gamma_constant, distance_m) * transmission_factor
+    rate = external_dose_rate(activity_bq, gamma_constant, distance_m, unit=unit)
+    return rate * transmission_factor
 
 
 def combined_dose_rate(external_sv_s: float, inhaled_sv_s: float) -> float:
-    """Total effective dose rate (Sv/s) from external and inhalation pathways."""
+    """Sum two rates in Sv/s, using the default units of both producers."""
     if external_sv_s < 0:
         raise ValueError("external dose rate must be non-negative")
     if inhaled_sv_s < 0:
@@ -153,7 +167,7 @@ def combined_dose_rate(external_sv_s: float, inhaled_sv_s: float) -> float:
 
 
 def integrated_dose(dose_rate_sv_s: float, duration_s: float) -> float:
-    """Integrated effective dose (Sv) for a constant dose rate over ``duration_s``."""
+    """Integrate a constant rate in Sv/s over ``duration_s`` seconds to give Sv."""
     if dose_rate_sv_s < 0:
         raise ValueError("dose rate must be non-negative")
     if duration_s < 0:
