@@ -2,7 +2,7 @@
 
 All notable changes to `bond-dr_no` (Dr. No — CRAB KEY) are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+[calendar versioning](docs/guides/versioning-and-releases.md) for new development.
 
 ## [Unreleased]
 
@@ -16,6 +16,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 
 - The verification guide now cites the local API documentation check and
   identifies the separate fleet compliance check.
+
+## [2026.12.29] (planned)
+
+### Changed
+
+- Align the development package, citation and manuscript on a calendar
+  version. The vendored protocol keeps its independent version.
+- Escape literal underscores in bibliography notes so PDF builds can use
+  standard BibTeX.
+- Restore the document linked by the vendored protocol README from the
+  same upstream commit. Verify its checksum with the other copied files.
 
 ## [0.3.0] - 2026-12-26
 

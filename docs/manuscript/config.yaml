@@ -8,7 +8,7 @@ paper:
   # and dr_no.__version__ must agree with it (tests/test_version_identity.py).
   title: "Dr. No: CRAB KEY — Special-Agent Mission Software"
   subtitle: "Gamma-Ray Forensics, Decay Projection, Shielding, and Island Threat Assessment"
-  version: "0.3.0"
+  version: "2026.12.29"
   date: "2026-08-04"
 
 authors:

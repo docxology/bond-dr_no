@@ -27,7 +27,7 @@ than ship it.
 Numeric metrics use double-brace placeholders resolved by
 `scripts/z_generate_manuscript_variables.py` from
 `src/dr_no/manuscript_variables.py`. **Never hand-author a number in a numbered
-section.** 63 tokens are currently defined, in five groups.
+section.** The generated token map groups the following names by purpose.
 
 ### Identity
 
@@ -49,7 +49,8 @@ section.** 63 tokens are currently defined, in five groups.
 `PLUME_STABILITY_CLASS`, `PLUME_RELEASE_HEIGHT_M`, `ACTION_CONCENTRATION_BQ_M3`,
 `NUM_FACILITIES`, `FACILITY_NAMES_CSV`, `SHIELD_MATERIAL`,
 `SHIELD_THICKNESS_CM`, `SHIELD_ENERGY_KEV`, `TVL_MATERIAL`, `TVL_ENERGY_KEV`,
-`DOSE_PROBE_ISOTOPE`, `DOSE_PROBE_DISTANCE_M`
+`DOSE_PROBE_ISOTOPE`, `DOSE_PROBE_DISTANCE_M`,
+`THREAT_BAND_EDGES_SV_S_CSV`, `SHELTER_DOSE_RATE_SV_S`
 
 ### Computed metrics (from `canonical_metrics()`)
 
@@ -59,7 +60,7 @@ section.** 63 tokens are currently defined, in five groups.
 `PARENT_FRACTION_REMAINING_PCT`, `HVL_CM`, `TVL_CM`, `TRANSMISSION_SHIELD_PCT`,
 `EXTERNAL_DOSE_PROBE_MSV_H`, `GAMMA_CONSTANT_PROBE`,
 `NEAREST_FACILITY_PEAK_CONCENTRATION_BQ_M3`, `ISLAND_THREAT`, `DOWNWIND_EXTENT_M`,
-`CONTAINMENT_ACTIONS_CSV`
+`CONTAINMENT_ACTIONS_CSV`, `ACTION_THRESHOLD_VERDICT`
 
 ### Environment
 

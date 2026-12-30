@@ -2,24 +2,23 @@
 # Advisory research controls (validation inputs only; no autonomous agents executed).
 
 domain: radiation / isotope forensics
-mission_codename: "CRAB KEY"
-film: "Dr. No (1962)"
+display_name: "Dr. No (1962) — CRAB KEY"
 
 review_gates:
-  - coverage_90_line_branch: true
-  - zero_mocks: true
-  - deterministic: true
-  - ruff_mypy_clean: true
+  - coverage_90_line_branch
+  - zero_mocks
+  - deterministic
+  - ruff_mypy_clean
 
-source_policy:
-  real_data_first: true
-  representative_literature_values: "gamma lines, half-lives, inhalation dose coefficients"
+source_policy: >-
+  Prefer real data. Document representative literature values for gamma
+  lines, half-lives and inhalation dose coefficients.
 
 artifact_expectations:
   - gamma_spectrum_figure
   - plume_field_figure
   - manuscript_report
 
-benchmark_rubric_preferences:
+benchmark_rubric:
   deterministic_reproducible: true
   document_inverse_round_trips: true
