@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: "Cite this development version by repository and exact commit. The earlier source citation appears under references."
 title: "Dr. No: CRAB KEY — Special-Agent Mission Software"
 abstract: >-
   Deterministic radiation/isotope forensics: gamma-spectrum isotope
@@ -16,6 +16,16 @@ keywords:
   - isotope identification
   - radiological dispersion
   - island threat assessment
-version: "0.3.0"
-date-released: "2026-08-04"
+version: "2026.12.29"
+references:
+  - type: software
+    title: "Dr. No: CRAB KEY — Special-Agent Mission Software"
+    authors:
+      - family-names: Friedman
+        given-names: Daniel Ari
+        orcid: "https://orcid.org/0000-0001-6232-9096"
+        affiliation: "Active Inference Institute"
+    repository-code: "https://github.com/docxology/bond-dr_no"
+    version: "0.3.0"
+    date-released: "2026-08-04"
 license: MIT

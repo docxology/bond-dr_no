@@ -4,7 +4,7 @@ For the distribution version, checkout Python selection, dependency sources,
 and citation records, see [package maintenance](docs/package-maintenance.md).
 
 **Film:** Dr. No (1962) · **Mission codename:** CRAB KEY · **Discipline:**
-radiation / isotope forensics · **Version:** 0.3.0
+radiation / isotope forensics · **Development version:** 2026.12.29
 
 A PROJECT BOND suite package. Upstream: <https://github.com/docxology/bond-dr_no>
 (default branch `main`). Scope is exactly this directory.

@@ -5,7 +5,7 @@
   "description": "CRAB KEY — deterministic radiation/isotope forensics for the Dr. No film: gamma-spectrum isotope identification, Gaussian plume dispersion, and island threat assessment, exposed through the BOND-API mission protocol.",
   "codeRepository": "https://github.com/docxology/bond-dr_no",
   "license": "https://spdx.org/licenses/MIT",
-  "version": "0.3.0",
+  "version": "2026.12.29",
   "author": [
     {
       "@type": "Person",

@@ -1,4 +1,4 @@
-# API index — `dr_no` (CRAB KEY, v0.3.0)
+# API index — `dr_no` (CRAB KEY, development version 2026.12.29)
 
 Top-level package: `dr_no` (`src/dr_no/__init__.py`). It exports `__version__`,
 `FILM = "Dr. No"`, `CODENAME = "CRAB KEY"`, and the public constants, classes,
@@ -31,5 +31,5 @@ and functions listed below.
 | [`dr_no.cli`](../../src/dr_no/cli.py) | `SLUG = "dr_no"`, `run_phase(phase, provider)`, `main(argv=None)` — phases `brief`, `recon`, `plan`, `execute`, `debrief`, `full`, `render` |
 | [`dr_no.util_render`](../../src/dr_no/util_render.py) | `render_mission_output(obj)` — deterministic key-sorted text rendering of protocol dataclasses |
 | [`dr_no.figures.plots`](../../src/dr_no/figures/plots.py) | `plot_gamma_spectrum()`, `plot_plume_field()`, `plot_decay_curves()`, `render_all()` |
-| [`dr_no.manuscript_variables`](../../src/dr_no/manuscript_variables.py) | `load_manuscript_config()`, `generate_variables()`, `resolve_manuscript_tree()` — `{{TOKEN}}` hydration into `output/manuscript/` |
+| [`dr_no.manuscript_variables`](../../src/dr_no/manuscript_variables.py) | `load_manuscript_config()`, `generate_variables()`, `resolve_manuscript_tree()` — resolves manuscript tokens and writes the numbered sections to `output/manuscript/` |
 | [`scripts/run_mission.py`](../../scripts/run_mission.py) | Thin CLI entry point forwarding phases to `dr_no.cli` |

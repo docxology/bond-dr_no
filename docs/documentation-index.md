@@ -1,6 +1,6 @@
 # Documentation index — bond-dr_no
 
-Index of all tracked documentation for `bond-dr_no` (CRAB KEY, v0.3.0).
+Index of all tracked documentation for `bond-dr_no` (CRAB KEY, development version 2026.12.29).
 
 | Document | Purpose |
 | --- | --- |

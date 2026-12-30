@@ -7,14 +7,18 @@ with activity $A_i$ (Bq), acquisition time $t$, detector peak efficiency
 $\varepsilon$, and emission intensity $I_{k}$ for line $k$ at energy $E_k$, the
 integrated photopeak count is
 
-$$ N_{i,k} = A_i \, t \, \varepsilon \, I_{k} .$$
+$$
+N_{i,k} = A_i \, t \, \varepsilon \, I_{k} .
+$$
 
 The detector broadens each line into a Gaussian photopeak whose standard
 deviation derives from an energy-proportional resolution model anchored at the
 Co-60 calibration line,
 
-$$ \mathrm{FWHM}(E) = \mathrm{FWHM}(1332.5) \sqrt{E/1332.5}, \qquad
-   \sigma(E) = \mathrm{FWHM}(E)/2.3548 .$$
+$$
+\mathrm{FWHM}(E) = \mathrm{FWHM}(1332.5) \sqrt{E/1332.5}, \qquad
+   \sigma(E) = \mathrm{FWHM}(E)/2.3548 .
+$$
 
 A flat background continuum is added. Peak detection finds local maxima whose
 signal-to-noise ratio exceeds a floor; isotope identification matches each
@@ -34,16 +38,20 @@ For a continuous release at rate $Q$ (Bq/s) into a wind of speed $u$ (m/s),
 the steady-state airborne concentration at downwind distance $x$, crosswind
 offset $y$, and height $z$ is
 
-$$ C(x,y,z) = \frac{Q}{2\pi\, u\, \sigma_y\, \sigma_z}\,
+$$
+C(x,y,z) = \frac{Q}{2\pi\, u\, \sigma_y\, \sigma_z}\,
    \exp\!\left(-\frac{y^2}{2\sigma_y^2}\right)\,
    \left[\exp\!\left(-\frac{(z-H)^2}{2\sigma_z^2}\right)
-   + \exp\!\left(-\frac{(z+H)^2}{2\sigma_z^2}\right)\right],$$
+   + \exp\!\left(-\frac{(z+H)^2}{2\sigma_z^2}\right)\right],
+$$
 
 where $H$ is the effective release height and the second vertical term models
 ground reflection. The dispersion coefficients grow with downwind distance
 according to the Pasquill–Gifford stability class (A–F):
 
-$$ \sigma_y = a_y x^{b_y}, \qquad \sigma_z = c_z x^{d_z} + f_z,$$
+$$
+\sigma_y = a_y x^{b_y}, \qquad \sigma_z = c_z x^{d_z} + f_z,
+$$
 
 with $x$ in kilometres and $\sigma$ in metres, using the coefficient set
 published by D. O. Martin [@martin1976comment] for the classes
@@ -72,7 +80,9 @@ At each detected facility the plume model yields a concentration, which is
 converted to an inhaled effective dose rate (Sv/s) by weighting its isotope mix
 against per-isotope inhalation dose coefficients and a breathing rate,
 
-$$ \dot{D} = C \sum_{k} f_k\, \mathrm{DCF}_k \, \dot{V}.$$
+$$
+\dot{D} = C \sum_{k} f_k\, \mathrm{DCF}_k \, \dot{V}.
+$$
 
 The dose rate is mapped onto a {{NUM_THREAT_BANDS}}-band threat scale
 ({{THREAT_BANDS_CSV}}); a facility whose containment is breached is escalated
@@ -93,9 +103,11 @@ with its own half-life, so activities change on mission timescales. CRAB KEY
 models this with the Bateman solution over {{NUM_DECAY_CHAINS}} real
 parent–daughter chains ({{DECAY_CHAIN_NAMES_CSV}}):
 
-$$ N_k(t) = N_0 \sum_{j=1}^{k}
+$$
+N_k(t) = N_0 \sum_{j=1}^{k}
    \frac{\prod_{i=1}^{k-1}\lambda_i}{\prod_{i\neq j}^{k}(\lambda_i - \lambda_j)}
-   e^{-\lambda_j t}, \qquad A = \lambda N ,$$
+   e^{-\lambda_j t}, \qquad A = \lambda N ,
+$$
 
 where $\lambda = \ln 2 / T_{1/2}$. The parent activity falls
 exponentially, and a faster-decaying daughter may approach transient
@@ -115,7 +127,9 @@ gain. Net photopeak areas are
 computed with a linearly interpolated background and a Poisson-propagated
 uncertainty. The minimum detectable activity follows Currie's formalism,
 
-$$ L_D = 2.71 + 4.65\sqrt{B}, \qquad \mathrm{MDA} = \frac{L_D}{t\,\varepsilon\,I},$$
+$$
+L_D = 2.71 + 4.65\sqrt{B}, \qquad \mathrm{MDA} = \frac{L_D}{t\,\varepsilon\,I},
+$$
 
 which bounds what a measurement can actually claim to have seen — for the
 canonical detector the MDA at the {{QUANTIFIED_LINE}} line

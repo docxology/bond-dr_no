@@ -1,24 +1,41 @@
 # Experiment plan — CRAB KEY (dr_no)
 # Declares the deterministic mission scenario and expected outputs (validation input).
 
-mission:
-  fixture: "src/dr_no/mission.py::_SCENARIO"
+protocol: >-
+  Use the mission block in docs/manuscript/config.yaml with the declared
+  seed and no random draws. Compare the full report and generated
+  manuscript across repeated runs on the same interpreter, as in
+  tests/test_regeneration_determinism.py. An exact byte match passes.
+  Keep wall-clock timestamps out of the artifacts.
 
 conditions:
   - name: "gamma identification"
-    input: "synthesized Cs-137 + Co-60 spectrum"
-    expect: "recover Cs-137 and Co-60 as top identifications"
+    role: reference
+    description: >-
+      Input: synthesized Cs-137 + Co-60 spectrum.
+      Expect: recover Cs-137 and Co-60 as top identifications.
   - name: "plume dispersion"
-    input: "Q=4.0e5 Bq/s, u=3 m/s, class D, H=10 m"
-    expect: "positive downwind concentration, monotone falloff, isopleth extent"
+    role: reference
+    description: >-
+      Input: Q=4.0e5 Bq/s, u=3 m/s, class D, H=10 m.
+      Expect: positive downwind concentration, monotone falloff after the peak, isopleth extent.
   - name: "island risk"
-    input: "two facilities (breached/contained)"
-    expect: "per-facility threat band + containment action + island aggregate"
+    role: reference
+    description: >-
+      Input: two facilities (breached/contained).
+      Expect: per-facility threat band + containment action + island aggregate.
+  - name: "Repeat after a clock tick"
+    role: variant
+    description: >-
+      Repeat the reference run after the delay in the determinism tests
+      to detect changes caused by the system clock.
 
-primary_metric: "byte-deterministic mission report"
+metrics:
+  primary:
+    name: "byte-deterministic mission report"
+    direction: maximize
 
 expected_figures:
-  - gamma_spectrum
-  - plume_field
-
-reproducibility: "fixed seed 42; no RNG; no wall-clock in artifacts"
+  - fig:spectrum
+  - fig:plume
+  - fig:decay

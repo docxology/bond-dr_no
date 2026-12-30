@@ -66,7 +66,7 @@ from dr_no.spectrum_processing import (
     net_peak_area,
 )
 
-__version__ = "0.3.0"
+__version__ = "2026.12.29"
 FILM = "Dr. No"
 CODENAME = "CRAB KEY"
 

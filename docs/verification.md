@@ -24,7 +24,7 @@ uv run python scripts/render_manuscript.py --root . --formats md,html --output-d
 | Tests and coverage | `uv run pytest tests/ --cov=src --cov-fail-under=90` | All tests pass; line+branch coverage on `src/` meets the 90% floor; no mock framework is used; determinism tests pass |
 | Lint, format, types | `uv run ruff check`, `uv run ruff format --check`, `uv run mypy` | No findings |
 | Vendored provenance | `uv run python scripts/vendor.py --check` | `vendor/bond-api` bytes match the recorded provenance |
-| Version consistency | `uv run python scripts/check_versioning.py` | `pyproject.toml`, `src/dr_no/__init__.py`, `CITATION.cff`, and newest `CHANGELOG.md` heading all report `0.3.0` |
+| Version consistency | `uv run python scripts/check_versioning.py` | `pyproject.toml`, `src/dr_no/__init__.py`, `CITATION.cff`, and newest `CHANGELOG.md` heading all report the same development version |
 | Mission artifacts | `uv run python scripts/run_mission.py render`, `scripts/z_generate_manuscript_variables.py` | Three figures under `output/figures/`; token map and hydrated numbered sections under `output/` |
 | Original token manuscript | `scripts/z_generate_manuscript_variables.py` and `tests/test_manuscript_variables.py` | Every `{{TOKEN}}` in numbered sections resolves; no leftover placeholders; links resolve |
 | Standard manuscript contract | `scripts/render_manuscript.py` render and `--check` | The three `files` entries in `docs/manuscript/config.yaml` exist, are non-empty, contain no placeholders, and match the SHA-256 `output/manuscript/render_manifest.json` |
